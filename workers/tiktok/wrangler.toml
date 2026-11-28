@@ -1,0 +1,9 @@
+name = "krevn-tiktok"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+workers_dev = true
+
+# KV per i token OAuth e lo state del login; l'id lo scrive il workflow di deploy
+[[kv_namespaces]]
+binding = "TT"
+id = "KV_ID"
