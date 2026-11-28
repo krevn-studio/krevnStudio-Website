@@ -50,7 +50,7 @@ export default {
         if (!state || q.get("state") !== state) return new Response("Stato non valido", { status: 400 });
         await env.TT.delete("state");
         await tokenCall(env, { grant_type: "authorization_code", code: q.get("code"), redirect_uri: redirect });
-        return new Response("TikTok collegato. Puoi chiudere questa pagina.");
+        return Response.redirect("https://krevn-studio.pages.dev/publisher/?connected=1", 302);
       }
       if (q.get("token") !== env.TOKEN) return json({ error: "unauthorized" }, 401);
 

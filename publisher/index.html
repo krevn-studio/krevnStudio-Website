@@ -71,6 +71,8 @@
 <script>
 const W='https://krevn-tiktok.studiokrevn.workers.dev';
 const $=id=>document.getElementById(id), k=()=>encodeURIComponent($('key').value.trim());
+try{const v=sessionStorage.getItem('kp-key');if(v)$('key').value=v}catch(e){}
+$('key').oninput=()=>{try{sessionStorage.setItem('kp-key',$('key').value)}catch(e){}};
 const show=o=>{$('out').hidden=false;$('out').textContent=typeof o==='string'?o:JSON.stringify(o,null,2)};
 $('login').onclick=e=>{e.preventDefault();if(!k())return $('key').focus();location.href=W+'/login?token='+k()};
 $('url').oninput=()=>{$('prev').src=$('url').value};
@@ -84,6 +86,7 @@ $('pub').onclick=async()=>{if(!k())return $('key').focus();$('pub').disabled=tru
     for(let i=0;i<20;i++){const s=await get('/tt/status?token='+k()+'&publish_id='+encodeURIComponent(j.publish_id));
       const st=s.data&&s.data.status;show('Status: '+(st||JSON.stringify(s)));if(st==='PUBLISH_COMPLETE'||st==='FAILED')break;await new Promise(r=>setTimeout(r,4000))}
   }catch(e){show(String(e))}finally{$('pub').disabled=false}};
+if(new URLSearchParams(location.search).get('connected')){show('TikTok account connected.');$('check').click()}
 </script>
 </body>
 </html>
