@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Krevn Publisher</title>
+  <meta name="description" content="Krevn Publisher: strumento interno di Krevn Studio per pubblicare i propri video su TikTok.">
+  <meta name="theme-color" content="#F4ECD8">
+  <link rel="icon" type="image/png" href="../../favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+  <style>
+    :root{--paper:#F4ECD8;--ink:#10281D;--ink2:#4B5E4C;--leaf:#4F6B47;--night:#061713;--cream:#EFE2C4}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--paper);color:var(--ink);font:400 1.125rem/1.6 'Newsreader',Georgia,serif;-webkit-font-smoothing:antialiased}
+    a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.2em}
+    a:hover{color:var(--leaf)}
+    header{background:var(--night);color:var(--cream)}
+    header .wrap{display:flex;align-items:center;gap:1rem;padding-top:1.25rem;padding-bottom:1.25rem}
+    header a{text-decoration:none;font-weight:500}
+    header nav{margin-left:auto;display:flex;gap:1.25rem;font-family:system-ui,-apple-system,sans-serif;font-size:.875rem}
+    header nav a{font-weight:400;color:#A2AE9C}
+    header nav a:hover{color:var(--cream)}
+    .wrap{max-width:42rem;margin:0 auto;padding:0 1.5rem}
+    main .wrap{padding-top:3.5rem;padding-bottom:4rem}
+    h1{font-size:2.25rem;font-weight:500;line-height:1.15}
+    .meta{margin-top:.5rem;color:var(--ink2);font-family:system-ui,-apple-system,sans-serif;font-size:.875rem}
+    h2{font-size:1.35rem;font-weight:500;margin-top:2.25rem}
+    p,ul{margin-top:.75rem}
+    ul{padding-left:1.25rem}
+    li+li{margin-top:.35rem}
+    section+section{margin-top:4rem;padding-top:3rem;border-top:2px solid var(--ink)}
+      label{display:block;margin-top:1.25rem;font-family:system-ui,-apple-system,sans-serif;font-size:.875rem;color:var(--ink2)}
+    input,textarea{width:100%;margin-top:.35rem;padding:.6rem .75rem;border:1px solid #CDBF9F;border-radius:8px;background:#FBF6EA;color:var(--ink);font:400 1rem/1.4 system-ui,-apple-system,sans-serif}
+    textarea{min-height:5rem;resize:vertical}
+    button,.btn{display:inline-block;margin-top:1.25rem;padding:.7rem 1.2rem;border:0;border-radius:999px;background:var(--ink);color:var(--paper);font:500 1rem system-ui,-apple-system,sans-serif;cursor:pointer;text-decoration:none}
+    .btn:hover,button:hover{background:var(--leaf);color:var(--paper)}
+    #acc{display:flex;align-items:center;gap:.75rem;margin-top:1rem;font-family:system-ui,-apple-system,sans-serif}
+    #acc img{width:44px;height:44px;border-radius:50%}
+    pre{margin-top:1rem;padding:.75rem;background:#EFE2C4;border-radius:8px;white-space:pre-wrap;font-size:.8rem}
+    video{width:100%;max-width:260px;margin-top:1rem;border-radius:12px;background:#000}
+  </style>
+</head>
+<body>
+  <header><div class="wrap"><a href="../">Krevn Studio</a><nav><a href="terms/">Terms</a><a href="privacy/">Privacy</a></nav></div></header>
+  <main><div class="wrap">
+    <h1>Krevn Publisher</h1>
+    <p class="meta">Internal tool of Krevn Studio · publishes the studio's own videos to TikTok</p>
+    <p>Every video here was made by Krevn Studio and approved by a person in our content dashboard. This page connects the studio TikTok account and publishes an approved video.</p>
+
+    <label for="key">Access key</label>
+    <input id="key" type="password" autocomplete="off" placeholder="Studio access key">
+
+    <h2>1. Connect TikTok</h2>
+    <p>Login Kit: authorize the studio account. We read only the basic profile (user.info.basic) to show which account is connected.</p>
+    <a class="btn" id="login" href="#">Connect with TikTok</a>
+    <button type="button" id="check">Show connected account</button>
+    <div id="acc"></div>
+
+    <h2>2. Publish an approved video</h2>
+    <p>Content Posting API, Direct Post (video.publish): the video is uploaded with its caption to the connected account.</p>
+    <label for="url">Approved video (MP4)</label>
+    <input id="url" value="https://krevn-studio.pages.dev/publisher/media/placeline-promo.mp4">
+    <video id="prev" src="media/placeline-promo.mp4" controls muted playsinline></video>
+    <label for="cap">Caption</label>
+    <textarea id="cap">Placeline, il calendario che sa dove sei. #placeline #calendario</textarea>
+    <button type="button" id="pub">Publish to TikTok</button>
+    <pre id="out" hidden></pre>
+  </div></main>
+<script>
+const W='https://krevn-tiktok.studiokrevn.workers.dev';
+const $=id=>document.getElementById(id), k=()=>encodeURIComponent($('key').value.trim());
+const show=o=>{$('out').hidden=false;$('out').textContent=typeof o==='string'?o:JSON.stringify(o,null,2)};
+$('login').onclick=e=>{e.preventDefault();if(!k())return $('key').focus();location.href=W+'/login?token='+k()};
+$('url').oninput=()=>{$('prev').src=$('url').value};
+async function get(p){const r=await fetch(W+p);return r.json()}
+$('check').onclick=async()=>{if(!k())return $('key').focus();const j=await get('/tt/creator?token='+k());
+  const d=j.data;if(!d)return show(j);$('acc').innerHTML='';const i=new Image();i.src=d.creator_avatar_url;i.alt='';
+  const s=document.createElement('span');s.textContent=d.creator_nickname+' (@'+d.creator_username+')';$('acc').append(i,s)};
+$('pub').onclick=async()=>{if(!k())return $('key').focus();$('pub').disabled=true;show('Uploading…');
+  try{const j=await get('/tt/publish?token='+k()+'&url='+encodeURIComponent($('url').value)+'&caption='+encodeURIComponent($('cap').value));
+    if(!j.publish_id){show(j);return}
+    for(let i=0;i<20;i++){const s=await get('/tt/status?token='+k()+'&publish_id='+encodeURIComponent(j.publish_id));
+      const st=s.data&&s.data.status;show('Status: '+(st||JSON.stringify(s)));if(st==='PUBLISH_COMPLETE'||st==='FAILED')break;await new Promise(r=>setTimeout(r,4000))}
+  }catch(e){show(String(e))}finally{$('pub').disabled=false}};
+</script>
+</body>
+</html>

@@ -1,6 +1,7 @@
 // Worker TikTok di Krevn Studio: login OAuth una tantum, poi pubblicazione video via GET (gli agenti usano solo WebFetch).
 const API = "https://open.tiktokapis.com/v2";
-const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json" } });
+// la pagina Krevn Publisher sul sito chiama il worker dal browser
+const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", "access-control-allow-origin": "https://krevn-studio.pages.dev" } });
 
 async function saveTokens(env, t) {
   const now = Date.now();
