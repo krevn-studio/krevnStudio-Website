@@ -58,7 +58,7 @@ export default {
         const state = crypto.randomUUID();
         await env.TT.put("state", state, { expirationTtl: 600 });
         const a = new URL("https://www.tiktok.com/v2/auth/authorize/");
-        a.search = new URLSearchParams({ client_key: env.CLIENT_KEY, scope: "user.info.basic,video.publish", response_type: "code", redirect_uri: redirect, state });
+        a.search = new URLSearchParams({ client_key: env.CLIENT_KEY, scope: "user.info.basic,video.publish", response_type: "code", redirect_uri: redirect, state, disable_auto_auth: "1" });
         return Response.redirect(a.toString(), 302);
       }
       if (u.pathname === "/tt/creator") return json(await tt(env, "/post/publish/creator_info/query/"));
