@@ -71,6 +71,8 @@ export default {
         const privacy = levels.includes("PUBLIC_TO_EVERYONE") && env.PUBLIC === "1" ? "PUBLIC_TO_EVERYONE" : "SELF_ONLY";
         const vid = await fetch(q.get("url"));
         if (!vid.ok) return json({ error: `download video ${vid.status}` });
+        const type = vid.headers.get("content-type") || "";
+        if (type.startsWith("text/")) return json({ error: `download video: risposta ${type}, non un video` });
         const buf = await vid.arrayBuffer(), size = buf.byteLength;
         const init = await tt(env, "/post/publish/video/init/", {
           post_info: { title: (q.get("caption") || "").slice(0, 2200), privacy_level: privacy, disable_comment: false, disable_duet: false, disable_stitch: false },
