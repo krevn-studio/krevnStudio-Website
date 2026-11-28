@@ -1,0 +1,2 @@
+/publisher/media/*
+  Access-Control-Allow-Origin: *
