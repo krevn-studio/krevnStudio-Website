@@ -58,9 +58,9 @@ function layout({ lang, title, preheader, content, footer }) {
 
 function footerHtml(lang, unsubUrl, why) {
   const t = L[lang];
-  const links = [`<a href="${SITE}" style="color:${C.ink};">${t.site}</a>`, `<a href="mailto:krevnstudio@gmail.com" style="color:${C.ink};">${t.contact}</a>`];
+  const links = [`<a href="${SITE}" style="color:${C.ink};">${t.site}</a>`, `<a href="mailto:studiokrevn@gmail.com" style="color:${C.ink};">${t.contact}</a>`];
   if (unsubUrl) links.push(`<a href="${esc(unsubUrl)}" style="color:${C.ink};">${t.unsub}</a>`);
-  return `${esc(why)}<br><br>${links.join(" &nbsp;·&nbsp; ")}<br><br>Krevn Studio · Italia · krevnstudio@gmail.com`;
+  return `${esc(why)}<br><br>${links.join(" &nbsp;·&nbsp; ")}<br><br>Krevn Studio · Italia · studiokrevn@gmail.com`;
 }
 
 function itemHtml(it) {

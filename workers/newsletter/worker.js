@@ -6,7 +6,7 @@ import { connect } from "cloudflare:sockets";
 import { renderIssue, renderConfirm } from "./template.js";
 
 const SITE = "https://krevn-studio.pages.dev";
-const FROM = "krevnstudio@gmail.com";
+const FROM = "studiokrevn@gmail.com";
 const DAILY_CAP = 450; // Gmail gratuito: ~500 destinatari al giorno, teniamo margine
 const BATCH = 40; // mail per giro di cron (ogni 10 minuti)
 const enc = new TextEncoder(), dec = new TextDecoder();

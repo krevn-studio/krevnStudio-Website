@@ -1,6 +1,6 @@
 # Newsletter
 
-La newsletter di Krevn Studio parte da `krevnstudio@gmail.com`. Iscrizione con doppio consenso dal sito, disiscrizione in un click da ogni mail (link in fondo e intestazione `List-Unsubscribe` per il pulsante di Gmail).
+La newsletter di Krevn Studio parte da `studiokrevn@gmail.com`. Iscrizione con doppio consenso dal sito, disiscrizione in un click da ogni mail (link in fondo e intestazione `List-Unsubscribe` per il pulsante di Gmail).
 
 ## Come funziona
 
@@ -49,4 +49,4 @@ Per una prova solo alla casella dello studio aggiungi `"test": true` e usa un id
 ## Segreti GitHub richiesti
 
 - `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` (già usati dal worker TikTok)
-- `GMAIL_APP_PASSWORD`: password per le app di `krevnstudio@gmail.com` (Account Google → Sicurezza → Verifica in due passaggi attiva → Password per le app)
+- `GMAIL_APP_PASSWORD`: password per le app di `studiokrevn@gmail.com` (Account Google → Sicurezza → Verifica in due passaggi attiva → Password per le app)
