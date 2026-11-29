@@ -99,6 +99,25 @@
     .mail{font-size:1.5rem;color:var(--cream)}
     .contact-links{display:flex;gap:1.25rem}
 
+    .news{border-top:1px solid rgba(239,226,196,.12);border-bottom:1px solid rgba(239,226,196,.12);background:radial-gradient(50rem 30rem at 0% 0%,rgba(94,126,85,.16),transparent 70%),var(--night)}
+    .news .wrap{display:grid;grid-template-columns:1fr 1fr;gap:2rem 5rem;padding-top:4.5rem;padding-bottom:4.5rem;align-items:start}
+    .news h2{font-size:clamp(1.9rem,3.6vw,2.6rem);font-weight:400;line-height:1.1;margin-bottom:1rem}
+    .news p{color:var(--mute);max-width:28rem}
+    .nl{position:relative;padding-top:.4rem}
+    .nl label[for]{display:block;color:var(--mute);margin-bottom:.35rem}
+    .nl-row{display:flex;align-items:flex-end;gap:1rem;border-bottom:1.5px solid rgba(239,226,196,.6);transition:border-color .3s}
+    .nl-row:focus-within{border-color:var(--sage)}
+    .nl input[type=email]{flex:1;min-width:0;background:none;border:0;border-radius:0;color:var(--cream);font:inherit;font-size:1.4rem;padding:.35rem 0 .5rem;outline:none}
+    .nl input[type=email]::placeholder{color:rgba(239,226,196,.3)}
+    .nl button{flex:none;background:var(--cream);color:var(--night);border:0;padding:.55rem 1.1rem;font-weight:600;cursor:pointer;margin-bottom:.5rem;transition:background-color .3s}
+    .nl button:hover{background:var(--sage)}
+    .nl button:disabled{opacity:.5;cursor:default}
+    .nl-consent{display:flex;gap:.6rem;align-items:flex-start;margin-top:1.1rem;color:var(--mute);cursor:pointer}
+    .nl-consent input{accent-color:#5E7E55;margin-top:.2rem;flex:none}
+    .nl-msg{margin-top:.9rem;min-height:1.3em;color:#E3B77E}
+    .nl-msg.ok{color:var(--sage)}
+    .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+
     footer{border-top:1px solid rgba(239,226,196,.12);color:var(--mute)}
     footer .wrap{padding-top:1.5rem;padding-bottom:2rem}
 
@@ -186,6 +205,7 @@
       .work img{width:44px;height:44px;border-radius:9.8px}
       .work-inner{grid-template-columns:1fr;padding-left:calc(44px + 1rem)}
       .cols .wrap{grid-template-columns:1fr}
+      .news .wrap{grid-template-columns:1fr}
       .sprig{width:110px;right:.75rem}
     }
     @media (max-width:560px){
@@ -209,6 +229,7 @@
       <a class="brand" href="./"><img src="favicon.png" alt="">Krevn Studio</a>
       <nav class="small">
         <a href="#work" data-i18n="nav_work">Work</a>
+        <a href="#newsletter" data-i18n="nav_news">Newsletter</a>
         <a href="#people" data-i18n="nav_people">People</a>
         <a href="#contact" data-i18n="nav_contact">Contact</a>
       </nav>
@@ -472,6 +493,25 @@
     </div>
   </section>
 
+  <section class="news" id="newsletter">
+    <div class="wrap">
+      <div>
+        <h2 data-i18n="h_news">Newsletter</h2>
+        <p data-i18n="news">One email when a new app comes out or a big update lands. No spam, a couple of times a month at most, and every email has a link to unsubscribe in one click.</p>
+      </div>
+      <form class="nl" id="nl" novalidate>
+        <label class="small" for="nl-email" data-i18n="nl_label">Your email</label>
+        <div class="nl-row">
+          <input id="nl-email" name="email" type="email" required autocomplete="email" inputmode="email" placeholder="name@example.com">
+          <button class="small" type="submit" data-i18n="nl_btn">Subscribe</button>
+        </div>
+        <input class="hp" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label class="nl-consent small"><input name="consent" type="checkbox" required><span><span data-i18n="nl_consent">I want to receive the Krevn Studio newsletter. I can unsubscribe whenever I want.</span> <a href="newsletter/#privacy" data-i18n="nl_privacy">How we use your email</a></span></label>
+        <p class="nl-msg small" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
   <section class="cols">
     <div class="wrap">
       <div id="people">
@@ -508,6 +548,18 @@
     "m_by": "Made by",
     "open": "Open the site",
     "nav_work": "Work",
+    "nav_news": "Newsletter",
+    "h_news": "Newsletter",
+    "news": "One email when a new app comes out or a big update lands. No spam, a couple of times a month at most, and every email has a link to unsubscribe in one click.",
+    "nl_label": "Your email",
+    "nl_btn": "Subscribe",
+    "nl_consent": "I want to receive the Krevn Studio newsletter. I can unsubscribe whenever I want.",
+    "nl_privacy": "How we use your email",
+    "nl_ok": "Almost done: we sent you an email. Open it and confirm to complete your subscription.",
+    "nl_e_email": "That email address doesn't look right.",
+    "nl_e_consent": "Tick the box to confirm you want the newsletter.",
+    "nl_e_rate": "Too many attempts. Try again in an hour.",
+    "nl_e": "Something went wrong. Try again in a few minutes.",
     "nav_people": "People",
     "nav_contact": "Contact",
     "intro": "Krevn Studio is a small independent studio from Italy. There are three of us, and we make apps for iPhone and Android, plus a few tools for the web and the desktop.",
@@ -557,6 +609,18 @@
     "m_by": "Di",
     "open": "Apri il sito",
     "nav_work": "Lavori",
+    "nav_news": "Newsletter",
+    "h_news": "Newsletter",
+    "news": "Una mail quando esce un'app nuova o arriva un aggiornamento importante. Niente spam, al massimo un paio di volte al mese, e in ogni mail c'è il link per disiscriverti con un click.",
+    "nl_label": "La tua email",
+    "nl_btn": "Iscriviti",
+    "nl_consent": "Voglio ricevere la newsletter di Krevn Studio. Posso disiscrivermi quando voglio.",
+    "nl_privacy": "Come usiamo la tua email",
+    "nl_ok": "Quasi fatto: ti abbiamo mandato una mail. Aprila e conferma per completare l'iscrizione.",
+    "nl_e_email": "L'indirizzo email non sembra corretto.",
+    "nl_e_consent": "Spunta la casella per confermare che vuoi la newsletter.",
+    "nl_e_rate": "Troppi tentativi. Riprova tra un'ora.",
+    "nl_e": "Qualcosa è andato storto. Riprova tra qualche minuto.",
     "nav_people": "Persone",
     "nav_contact": "Contatti",
     "intro": "Krevn Studio è un piccolo studio indipendente italiano. Siamo in tre e facciamo app per iPhone e Android, più qualche strumento per il web e per il computer.",
@@ -611,6 +675,25 @@
     let lang = (navigator.language || 'en').toLowerCase().startsWith('it') ? 'it' : 'en';
     setLang(lang);
     btn.addEventListener('click', () => setLang(lang = lang === 'en' ? 'it' : 'en'));
+    // ----- newsletter -----
+    (function () {
+      const f = document.getElementById('nl'), msg = f.querySelector('.nl-msg'), b = f.querySelector('button');
+      const say = (k, ok) => { msg.dataset.i18n = k; msg.textContent = T[lang][k]; msg.classList.toggle('ok', !!ok); };
+      f.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = f.email.value.trim();
+        if (!email || !f.email.checkValidity()) return say('nl_e_email');
+        if (!f.consent.checked) return say('nl_e_consent');
+        b.disabled = true;
+        try {
+          const r = await fetch('https://krevn-newsletter.studiokrevn.workers.dev/subscribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, lang, consent: true, website: f.website.value }) });
+          const j = await r.json().catch(() => ({}));
+          if (j.ok) { say('nl_ok', true); f.reset(); }
+          else say({ invalid_email: 'nl_e_email', consent: 'nl_e_consent', rate: 'nl_e_rate' }[j.error] || 'nl_e');
+        } catch { say('nl_e'); }
+        b.disabled = false;
+      });
+    })();
     // ----- split lead into words for the reveal -----
     function split(el) {
       const words = el.textContent.trim().split(/\s+/);

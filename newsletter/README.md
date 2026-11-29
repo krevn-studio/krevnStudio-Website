@@ -1,0 +1,52 @@
+# Newsletter
+
+La newsletter di Krevn Studio parte da `krevnstudio@gmail.com`. Iscrizione con doppio consenso dal sito, disiscrizione in un click da ogni mail (link in fondo e intestazione `List-Unsubscribe` per il pulsante di Gmail).
+
+## Come funziona
+
+| Pezzo | Dove |
+|---|---|
+| Modulo di iscrizione | sezione `#newsletter` in `index.html` |
+| Pagina conferma, disiscrizione, privacy | `newsletter/index.html` |
+| Worker (iscrizioni, disiscrizioni, invio SMTP) | `workers/newsletter/` → `https://krevn-newsletter.studiokrevn.workers.dev` |
+| Impaginazione delle mail | `workers/newsletter/template.js` |
+| Numeri da spedire | `newsletter/issues/<id>.json` |
+| Iscritti e avanzamento invii (solo numeri) | `newsletter/STATUS.json`, scritto dal workflow |
+
+Il workflow `.github/workflows/newsletter.yml` pubblica il worker, mette in coda i numeri nuovi e aggiorna `STATUS.json` (anche ogni giorno alle 06:23 UTC). Il worker spedisce un gruppo di 40 mail ogni 10 minuti, al massimo 450 al giorno (limite di Gmail).
+
+## Mandare un numero
+
+1. Crea `newsletter/issues/<id>.json`. L'`id` è uguale al nome del file, unico, ordinabile: `AAAA-MM-GG-argomento`.
+2. Push su `main`. Il workflow lo mette in coda; un numero già in coda o inviato non parte una seconda volta.
+3. Controlla `newsletter/STATUS.json`: `sent`, `failed`, `done`, `error`.
+
+Per una prova solo alla casella dello studio aggiungi `"test": true` e usa un id che finisce con `-prova`. Poi crea il numero vero con un altro id.
+
+```json
+{
+  "id": "2026-12-01-rinnova",
+  "test": false,
+  "it": {
+    "subject": "Rinnova è sull'App Store",
+    "preheader": "Testo di anteprima nella lista della posta",
+    "title": "Titolo grande in cima (se manca usa subject)",
+    "intro": "Paragrafi separati da una riga vuota.\n\nSi può usare **grassetto**.",
+    "items": [
+      { "icon": "rinnova", "tag": "Nuova app", "title": "Rinnova", "body": "Cosa fa e cosa cambia.", "link": "https://apps.apple.com/...", "cta": "Scaricala" }
+    ],
+    "outro": "Chiusura facoltativa.",
+    "signature": "GianMattia e il team di Krevn Studio"
+  },
+  "en": { "subject": "...", "intro": "...", "items": [] }
+}
+```
+
+- `icon`: nome di un file in `icons/` senza `.png`.
+- `link`: solo `https://`.
+- Ogni iscritto riceve la lingua scelta sul sito; se manca, l'altra.
+
+## Segreti GitHub richiesti
+
+- `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` (già usati dal worker TikTok)
+- `GMAIL_APP_PASSWORD`: password per le app di `krevnstudio@gmail.com` (Account Google → Sicurezza → Verifica in due passaggi attiva → Password per le app)

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Newsletter · Krevn Studio</title>
+  <meta name="description" content="La newsletter di Krevn Studio: iscrizione, disiscrizione e informativa sulla privacy. The Krevn Studio newsletter.">
+  <meta name="theme-color" content="#061713">
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" href="../favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+  <style>
+    :root{--paper:#F4ECD8;--ink:#10281D;--ink2:#4B5E4C;--leaf:#4F6B47;--night:#061713;--cream:#EFE2C4;--mute:#A2AE9C;--sage:#9DB07C}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--paper);color:var(--ink);font:400 1.125rem/1.6 'Newsreader',Georgia,serif;-webkit-font-smoothing:antialiased}
+    a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.2em}
+    a:hover{color:var(--leaf)}
+    .sans{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:.875rem}
+    header{background:var(--night);color:var(--cream)}
+    header .wrap{display:flex;align-items:center;gap:1rem;padding-top:1.25rem;padding-bottom:1.25rem}
+    header a{text-decoration:none;font-weight:500;display:flex;align-items:center;gap:.55rem}
+    header img{width:24px;height:24px}
+    header button{margin-left:auto;font:inherit;font-family:system-ui,-apple-system,sans-serif;font-size:.8125rem;background:none;border:1px solid rgba(239,226,196,.35);color:var(--cream);padding:.15rem .5rem;cursor:pointer}
+    .wrap{max-width:42rem;margin:0 auto;padding:0 1.5rem}
+    .status{background:var(--night);color:var(--cream);border-top:1px solid rgba(239,226,196,.12)}
+    .status .wrap{padding-top:3.5rem;padding-bottom:4rem}
+    .status h1{font-size:clamp(2rem,6vw,2.75rem);font-weight:400;line-height:1.12}
+    .status p{color:var(--mute);margin-top:1rem;max-width:34rem}
+    .status .cta{display:inline-block;margin-top:1.75rem;background:var(--cream);color:var(--night);border:0;padding:.65rem 1.2rem;font-weight:600;text-decoration:none;cursor:pointer}
+    .status .cta:hover{background:var(--sage);color:var(--night)}
+    .status .cta:disabled{opacity:.5;cursor:default}
+    .status .cta{vertical-align:top;margin-right:.6rem;border:1px solid var(--cream);line-height:1.4}
+    .status .ghost{background:none;color:var(--cream)}
+    .status .ghost:hover{background:none;color:var(--sage);border-color:var(--sage)}
+    main .wrap{padding-top:3.5rem;padding-bottom:4rem}
+    h2{font-size:1.75rem;font-weight:500;line-height:1.2}
+    h3{font-size:1.25rem;font-weight:500;margin-top:2rem}
+    .meta{margin-top:.4rem;color:var(--ink2)}
+    p,ul{margin-top:.75rem}
+    ul{padding-left:1.25rem}
+    li+li{margin-top:.35rem}
+    [hidden]{display:none!important}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a href="../"><img src="../favicon.png" alt="">Krevn Studio</a>
+      <button id="lang" type="button">EN</button>
+    </div>
+  </header>
+
+  <section class="status">
+    <div class="wrap">
+      <h1 id="s-title"></h1>
+      <p id="s-text"></p>
+      <button id="s-unsub" class="cta sans" type="button" hidden></button>
+      <a id="s-link" class="cta sans" href="../#newsletter"></a>
+    </div>
+  </section>
+
+  <main>
+    <div class="wrap" id="privacy">
+      <section lang="it" data-l="it">
+        <h2>Informativa sulla privacy della newsletter</h2>
+        <p class="meta sans">Ultimo aggiornamento: 29 novembre 2026</p>
+        <h3>Chi tratta i dati</h3>
+        <p>Krevn Studio, nella persona di Giovanni Mattia Torrente. Contatto: <a href="mailto:krevnstudio@gmail.com">krevnstudio@gmail.com</a>.</p>
+        <h3>Quali dati e perché</h3>
+        <ul>
+          <li>Il tuo indirizzo email, la lingua del sito al momento dell'iscrizione e la data di iscrizione.</li>
+          <li>Li usiamo solo per mandarti la newsletter di Krevn Studio: lanci di nuove app e aggiornamenti importanti.</li>
+          <li>Per bloccare gli abusi del modulo teniamo per un'ora un contatore legato al tuo indirizzo IP, poi si cancella da solo.</li>
+          <li>Le mail non contengono pixel di tracciamento: non sappiamo se e quando le apri.</li>
+        </ul>
+        <h3>Base giuridica</h3>
+        <p>Il tuo consenso (art. 6.1.a del GDPR), dato spuntando la casella e confermato dal link che ricevi via mail. Senza conferma l'indirizzo viene cancellato dopo 48 ore.</p>
+        <h3>Per quanto tempo</h3>
+        <p>Fino a quando ti disiscrivi. Disiscrivendoti, indirizzo e dati collegati vengono cancellati subito.</p>
+        <h3>Chi ci aiuta</h3>
+        <ul>
+          <li>Cloudflare, Inc., che ospita il sito e conserva l'elenco degli iscritti.</li>
+          <li>Google LLC, tramite Gmail, da cui partono le mail.</li>
+        </ul>
+        <p>Non vendiamo né cediamo i tuoi dati a nessuno.</p>
+        <h3>I tuoi diritti</h3>
+        <p>Puoi chiedere in ogni momento di vedere, correggere o cancellare i tuoi dati e revocare il consenso, scrivendo a <a href="mailto:krevnstudio@gmail.com">krevnstudio@gmail.com</a> o usando il link "Disiscriviti" in fondo a ogni mail. Puoi anche presentare reclamo al Garante per la protezione dei dati personali.</p>
+      </section>
+
+      <section lang="en" data-l="en" hidden>
+        <h2>Newsletter privacy policy</h2>
+        <p class="meta sans">Last updated: November 29, 2026</p>
+        <h3>Who handles the data</h3>
+        <p>Krevn Studio, represented by Giovanni Mattia Torrente. Contact: <a href="mailto:krevnstudio@gmail.com">krevnstudio@gmail.com</a>.</p>
+        <h3>What data and why</h3>
+        <ul>
+          <li>Your email address, the site language when you subscribed and the subscription date.</li>
+          <li>We use them only to send you the Krevn Studio newsletter: new app launches and major updates.</li>
+          <li>To stop abuse of the form we keep a counter tied to your IP address for one hour; then it deletes itself.</li>
+          <li>Our emails contain no tracking pixels: we don't know whether or when you open them.</li>
+        </ul>
+        <h3>Legal basis</h3>
+        <p>Your consent (art. 6.1.a GDPR), given by ticking the box and confirmed through the link we email you. Without confirmation the address is deleted after 48 hours.</p>
+        <h3>How long</h3>
+        <p>Until you unsubscribe. When you do, your address and related data are deleted right away.</p>
+        <h3>Who helps us</h3>
+        <ul>
+          <li>Cloudflare, Inc., which hosts the site and stores the subscriber list.</li>
+          <li>Google LLC, through Gmail, which sends the emails.</li>
+        </ul>
+        <p>We don't sell or hand over your data to anyone.</p>
+        <h3>Your rights</h3>
+        <p>You can ask at any time to see, correct or delete your data and withdraw consent, by writing to <a href="mailto:krevnstudio@gmail.com">krevnstudio@gmail.com</a> or with the "Unsubscribe" link at the bottom of every email. You can also lodge a complaint with your data protection authority.</p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const API = 'https://krevn-newsletter.studiokrevn.workers.dev';
+    const T = {
+      it: {
+        home: ['La newsletter di Krevn Studio', "Una mail quando esce un'app nuova o arriva un aggiornamento importante. In ogni mail c'è il link per disiscriverti con un click.", 'Iscriviti dal sito'],
+        confirmed: ['Iscrizione confermata', 'Grazie! Ti scriveremo quando esce qualcosa di nuovo. Puoi disiscriverti da ogni mail con un click.', 'Torna al sito'],
+        invalid: ['Link scaduto o già usato', "Il link di conferma vale 48 ore e si usa una volta sola. Se non sei ancora iscritto, rifallo dal sito.", 'Iscriviti dal sito'],
+        unsub: ['Vuoi disiscriverti?', 'Non riceverai più la newsletter di Krevn Studio e il tuo indirizzo verrà cancellato.', 'Sì, disiscrivimi', 'Torna al sito'],
+        done: ['Fatto, sei fuori', 'Ti abbiamo tolto dalla lista e cancellato il tuo indirizzo. Se cambi idea, puoi iscriverti di nuovo dal sito.', 'Torna al sito'],
+        gone: ['Già disiscritto', 'Questo indirizzo non è più nella lista: non riceverai altre mail.', 'Torna al sito'],
+        err: ['Qualcosa è andato storto', 'Riprova tra qualche minuto, oppure scrivici a krevnstudio@gmail.com e ti togliamo noi.', 'Riprova'],
+      },
+      en: {
+        home: ['The Krevn Studio newsletter', 'One email when a new app comes out or a big update lands. Every email has a link to unsubscribe in one click.', 'Subscribe on the site'],
+        confirmed: ['Subscription confirmed', "Thank you! We'll write when something new comes out. You can unsubscribe from any email in one click.", 'Back to the site'],
+        invalid: ['Link expired or already used', "The confirmation link lasts 48 hours and works once. If you're not subscribed yet, do it again from the site.", 'Subscribe on the site'],
+        unsub: ['Unsubscribe?', "You won't receive the Krevn Studio newsletter anymore and your address will be deleted.", 'Yes, unsubscribe me', 'Back to the site'],
+        done: ["Done, you're out", 'We removed you from the list and deleted your address. If you change your mind, you can subscribe again from the site.', 'Back to the site'],
+        gone: ['Already unsubscribed', "This address is no longer on the list: you won't get any more emails.", 'Back to the site'],
+        err: ['Something went wrong', "Try again in a few minutes, or write to krevnstudio@gmail.com and we'll remove you.", 'Try again'],
+      },
+    };
+    const q = new URLSearchParams(location.search);
+    const tok = q.get('u');
+    let state = tok ? 'unsub' : ({ confirmed: 'confirmed', invalid: 'invalid' })[q.get('s')] || 'home';
+    let lang = q.get('l') || ((navigator.language || 'it').toLowerCase().startsWith('it') ? 'it' : 'en');
+    if (!T[lang]) lang = 'it';
+    const $ = (id) => document.getElementById(id);
+
+    function render() {
+      const t = T[lang][state];
+      document.documentElement.lang = lang;
+      $('lang').textContent = lang === 'it' ? 'EN' : 'IT';
+      $('s-title').textContent = t[0];
+      $('s-text').textContent = t[1];
+      const unsub = state === 'unsub' || (state === 'err' && tok);
+      $('s-unsub').hidden = !unsub;
+      if (unsub) $('s-unsub').textContent = t[2];
+      $('s-link').hidden = state === 'err' && !!tok;
+      $('s-link').classList.toggle('ghost', unsub);
+      $('s-link').textContent = state === 'unsub' ? t[3] : t[2];
+      document.querySelectorAll('[data-l]').forEach((s) => { s.hidden = s.dataset.l !== lang; });
+    }
+    $('lang').addEventListener('click', () => { lang = lang === 'it' ? 'en' : 'it'; render(); });
+    $('s-unsub').addEventListener('click', async () => {
+      const b = $('s-unsub');
+      b.disabled = true;
+      try {
+        const r = await fetch(`${API}/unsubscribe?t=${encodeURIComponent(tok)}`, { method: 'POST' });
+        const j = await r.json();
+        if (!j.ok) throw 0;
+        state = j.removed ? 'done' : 'gone';
+        history.replaceState(null, '', location.pathname);
+      } catch { state = 'err'; }
+      b.disabled = false;
+      render();
+    });
+    render();
+  </script>
+</body>
+</html>

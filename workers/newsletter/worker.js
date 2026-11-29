@@ -1,0 +1,237 @@
+// Worker newsletter di Krevn Studio.
+// Iscrizione con doppio consenso, disiscrizione in un click, invio dalla casella Gmail dello studio via SMTP.
+// I numeri vengono scritti dal workflow .github/workflows/newsletter.yml: lui mette in KV i numeri (issue:<id>)
+// e la coda (q:<id>), il cron qui sotto li spedisce a gruppi rispettando il limite giornaliero di Gmail.
+import { connect } from "cloudflare:sockets";
+import { renderIssue, renderConfirm } from "./template.js";
+
+const SITE = "https://krevn-studio.pages.dev";
+const FROM = "krevnstudio@gmail.com";
+const DAILY_CAP = 450; // Gmail gratuito: ~500 destinatari al giorno, teniamo margine
+const BATCH = 40; // mail per giro di cron (ogni 10 minuti)
+const enc = new TextEncoder(), dec = new TextDecoder();
+
+// ---------- utilità ----------
+const okOrigin = (o) => /^https:\/\/([a-z0-9-]+\.)?krevn-studio\.pages\.dev$/.test(o || "");
+function cors(req) {
+  const o = req.headers.get("origin");
+  return okOrigin(o) ? { "access-control-allow-origin": o, "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type", vary: "origin" } : {};
+}
+const json = (req, o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", ...cors(req) } });
+const token = () => [...crypto.getRandomValues(new Uint8Array(18))].map((b) => b.toString(16).padStart(2, "0")).join("");
+const today = () => new Date().toISOString().slice(0, 10);
+const validEmail = (e) => typeof e === "string" && e.length <= 254 && /^[^\s@<>()",;:\\]+@[^\s@<>()",;:\\]+\.[a-z]{2,}$/i.test(e);
+
+function b64(str) {
+  const bytes = enc.encode(str);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+const wrap76 = (s) => s.replace(/.{1,76}/g, "$&\r\n");
+const encWord = (s) => (/^[\x20-\x7e]*$/.test(s) ? s : `=?UTF-8?B?${b64(s)}?=`);
+
+export function buildMime({ to, subject, html, text, unsubUrl }) {
+  const b = "kv" + token();
+  const h = [
+    `From: Krevn Studio <${FROM}>`,
+    `To: <${to}>`,
+    `Reply-To: ${FROM}`,
+    `Subject: ${encWord(subject)}`,
+    `Date: ${new Date().toUTCString()}`,
+    `Message-ID: <${crypto.randomUUID()}@krevn-studio.pages.dev>`,
+    "MIME-Version: 1.0",
+  ];
+  if (unsubUrl) {
+    h.push(`List-Unsubscribe: <${unsubUrl}>, <mailto:${FROM}?subject=unsubscribe>`, "List-Unsubscribe-Post: List-Unsubscribe=One-Click", "List-Id: Krevn Studio <newsletter.krevn-studio.pages.dev>");
+  }
+  h.push(`Content-Type: multipart/alternative; boundary="${b}"`);
+  const part = (type, body) => `--${b}\r\nContent-Type: ${type}; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n${wrap76(b64(body))}`;
+  return `${h.join("\r\n")}\r\n\r\n${part("text/plain", text)}${part("text/html", html)}--${b}--\r\n`;
+}
+
+// ---------- SMTP minimo (TLS implicito, porta 465) ----------
+export class Smtp {
+  constructor(opts = {}) { this.connect = opts.connect || connect; this.host = opts.host || "smtp.gmail.com"; this.port = opts.port || 465; this.tls = opts.tls ?? "on"; }
+  async open(user, pass) {
+    this.sock = this.connect({ hostname: this.host, port: this.port }, { secureTransport: this.tls });
+    this.w = this.sock.writable.getWriter();
+    this.r = this.sock.readable.getReader();
+    this.buf = ""; this.lines = [];
+    await this.expect(220);
+    await this.cmd("EHLO krevn-studio.pages.dev", 250);
+    await this.cmd("AUTH PLAIN " + b64(`\0${user}\0${pass}`), 235);
+  }
+  async reply() {
+    for (;;) {
+      let i;
+      while ((i = this.buf.indexOf("\r\n")) >= 0) {
+        const line = this.buf.slice(0, i);
+        this.buf = this.buf.slice(i + 2);
+        this.lines.push(line);
+        if (line[3] !== "-") { const text = this.lines.join(" | "); this.lines = []; return { code: +line.slice(0, 3), text }; }
+      }
+      const { value, done } = await this.r.read();
+      if (done) throw new Error("smtp: connessione chiusa");
+      this.buf += dec.decode(value, { stream: true });
+    }
+  }
+  async expect(code) { const r = await this.reply(); if (r.code !== code) { const e = new Error("smtp: " + r.text); e.code = r.code; throw e; } return r; }
+  async cmd(line, code) { await this.w.write(enc.encode(line + "\r\n")); return this.expect(code); }
+  async send(to, data) {
+    try {
+      await this.cmd(`MAIL FROM:<${FROM}>`, 250);
+      await this.cmd(`RCPT TO:<${to}>`, 250);
+      await this.cmd("DATA", 354);
+      await this.w.write(enc.encode(data.replace(/^\./gm, "..") + "\r\n.\r\n"));
+      await this.expect(250);
+    } catch (e) {
+      // errore permanente sul destinatario (5xx): resetta e prosegui; il resto lo rilancia
+      if (e.code >= 500 && e.code < 600) { await this.cmd("RSET", 250).catch(() => {}); return false; }
+      throw e;
+    }
+    return true;
+  }
+  async close() { try { await this.w.write(enc.encode("QUIT\r\n")); } catch {} try { this.sock.close(); } catch {} }
+}
+
+// ---------- limite giornaliero ----------
+async function quota(env) {
+  const k = "d:" + today();
+  const used = +((await env.NL.get(k)) || 0);
+  return { left: Math.max(0, DAILY_CAP - used), add: (n) => env.NL.put(k, String(used + n), { expirationTtl: 172800 }), used };
+}
+
+async function sendOne(env, to, mail) {
+  const s = new Smtp();
+  await s.open(env.SMTP_USER || FROM, env.SMTP_PASS);
+  try { return await s.send(to, buildMime({ to, ...mail })); } finally { await s.close(); }
+}
+
+// ---------- endpoint ----------
+async function subscribe(req, env) {
+  let body;
+  try { body = await req.json(); } catch { return json(req, { ok: false, error: "bad_request" }, 400); }
+  if (body.website) return json(req, { ok: true }); // honeypot: i bot compilano il campo nascosto
+  const email = String(body.email || "").trim().toLowerCase();
+  const lang = body.lang === "it" ? "it" : "en";
+  if (!validEmail(email)) return json(req, { ok: false, error: "invalid_email" }, 400);
+  if (body.consent !== true) return json(req, { ok: false, error: "consent" }, 400);
+
+  const ip = req.headers.get("cf-connecting-ip") || "x";
+  const rk = "rl:" + ip, n = +((await env.NL.get(rk)) || 0);
+  if (n >= 5) return json(req, { ok: false, error: "rate" }, 429);
+  await env.NL.put(rk, String(n + 1), { expirationTtl: 3600 });
+
+  if (await env.NL.get("s:" + email)) return json(req, { ok: true }); // già iscritto: stessa risposta, niente mail
+  const q = await quota(env);
+  if (q.left < 1) return json(req, { ok: false, error: "busy" }, 503);
+
+  const t = token();
+  await env.NL.put("p:" + t, JSON.stringify({ e: email, l: lang }), { expirationTtl: 172800 });
+  const url = `${new URL(req.url).origin}/confirm?t=${t}`;
+  try {
+    await sendOne(env, email, renderConfirm(lang, url));
+  } catch (e) {
+    console.log("confirm mail", e.message);
+    return json(req, { ok: false, error: "send" }, 502);
+  }
+  await q.add(1);
+  return json(req, { ok: true });
+}
+
+async function confirm(u, env) {
+  const t = u.searchParams.get("t") || "";
+  const p = JSON.parse((await env.NL.get("p:" + t)) || "null");
+  if (!p) return Response.redirect(`${SITE}/newsletter/?s=invalid`, 302);
+  await env.NL.delete("p:" + t);
+  const existing = await env.NL.getWithMetadata("s:" + p.e);
+  if (!existing.value) {
+    const ut = token();
+    const meta = { l: p.l, u: ut };
+    await env.NL.put("u:" + ut, p.e);
+    await env.NL.put("s:" + p.e, JSON.stringify({ ...meta, at: new Date().toISOString() }), { metadata: meta });
+  }
+  return Response.redirect(`${SITE}/newsletter/?s=confirmed&l=${p.l}`, 302);
+}
+
+async function unsubscribe(req, u, env) {
+  const t = u.searchParams.get("t") || "";
+  if (req.method === "GET") return Response.redirect(`${SITE}/newsletter/?u=${encodeURIComponent(t)}`, 302); // i filtri antispam aprono i link: serve un click vero
+  const email = await env.NL.get("u:" + t);
+  if (email) await Promise.all([env.NL.delete("u:" + t), env.NL.delete("s:" + email)]);
+  return json(req, { ok: true, removed: !!email });
+}
+
+// ---------- invio dei numeri ----------
+async function processQueue(env) {
+  // la coda è fatta di chiavi q:<id> scritte dal workflow; si spedisce un numero alla volta, in ordine di id
+  const queued = (await env.NL.list({ prefix: "q:", limit: 10 })).keys;
+  if (!queued.length) return;
+  const id = queued[0].name.slice(2);
+  const issue = JSON.parse((await env.NL.get("issue:" + id)) || "null");
+  const job = JSON.parse((await env.NL.get("job:" + id)) || "{}");
+  const drop = () => env.NL.delete("q:" + id);
+  if (!issue || job.done) return drop();
+
+  const q = await quota(env);
+  if (q.left < 1) return;
+  const origin = env.ORIGIN;
+  let targets, next = null;
+  if (issue.test) {
+    targets = [{ name: "s:" + FROM, metadata: { l: issue.it ? "it" : "en", u: "test" } }];
+  } else {
+    // pagina fissa di BATCH chiavi; "skip" ricorda chi della pagina ha già ricevuto la mail se il giro si è interrotto
+    const list = await env.NL.list({ prefix: "s:", cursor: job.cursor || undefined, limit: BATCH });
+    targets = list.keys;
+    next = list.list_complete ? null : list.cursor;
+  }
+
+  const skip = new Set(job.skip || []);
+  let sent = 0, failed = 0, complete = true, err = null;
+  const todo = targets.filter((k) => !skip.has(k.name));
+  if (todo.length) {
+    const s = new Smtp();
+    try {
+      await s.open(env.SMTP_USER || FROM, env.SMTP_PASS);
+      for (const k of todo) {
+        if (sent + failed >= q.left) { complete = false; break; }
+        const to = k.name.slice(2), m = k.metadata || {};
+        const lang = m.l === "it" && issue.it ? "it" : issue.en ? "en" : "it";
+        const unsubUrl = `${origin}/unsubscribe?t=${m.u}`;
+        const mail = renderIssue(issue[lang], lang, unsubUrl);
+        (await s.send(to, buildMime({ to, ...mail, unsubUrl }))) ? sent++ : failed++;
+        skip.add(k.name);
+      }
+    } catch (e) {
+      complete = false; err = e.message; // es. Gmail rallenta (4xx): si riprende al prossimo giro senza rimandare a chi l'ha già avuta
+    } finally { await s.close(); }
+  }
+  await q.add(sent + failed);
+  const now = new Date().toISOString();
+  const upd = { ...job, sent: (job.sent || 0) + sent, failed: (job.failed || 0) + failed, updated: now, started: job.started || now };
+  if (complete) Object.assign(upd, { cursor: next, skip: [], done: !next, error: null });
+  else Object.assign(upd, { skip: [...skip], done: false, error: err });
+  await env.NL.put("job:" + id, JSON.stringify(upd));
+  if (upd.done) await drop();
+}
+
+export default {
+  async fetch(req, env) {
+    const u = new URL(req.url);
+    if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(req) });
+    try {
+      if (u.pathname === "/subscribe" && req.method === "POST") return subscribe(req, env);
+      if (u.pathname === "/confirm") return confirm(u, env);
+      if (u.pathname === "/unsubscribe") return unsubscribe(req, u, env);
+      if (u.pathname === "/health") return json(req, { ok: true, smtp: !!env.SMTP_PASS });
+      return Response.redirect(`${SITE}/#newsletter`, 302);
+    } catch (e) {
+      console.log(e.stack || e.message);
+      return json(req, { ok: false, error: "server" }, 500);
+    }
+  },
+  async scheduled(_ev, env, ctx) {
+    ctx.waitUntil(processQueue(env).catch((e) => console.log("queue", e.stack || e.message)));
+  },
+};

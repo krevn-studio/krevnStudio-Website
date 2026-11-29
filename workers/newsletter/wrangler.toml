@@ -1,0 +1,16 @@
+name = "krevn-newsletter"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+workers_dev = true
+
+[vars]
+ORIGIN = "https://krevn-newsletter.studiokrevn.workers.dev"
+
+# iscritti, coda di invio e numeri; l'id lo scrive il workflow di deploy
+[[kv_namespaces]]
+binding = "NL"
+id = "KV_ID"
+
+# ogni 10 minuti spedisce il prossimo gruppo di mail, se c'è un numero in coda
+[triggers]
+crons = ["*/10 * * * *"]

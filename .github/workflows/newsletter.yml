@@ -1,0 +1,96 @@
+name: Newsletter
+# 1) pubblica workers/newsletter su Cloudflare (iscrizioni, disiscrizioni, invio dal Gmail dello studio)
+# 2) mette in coda i numeri nuovi di newsletter/issues/*.json (il worker li spedisce a gruppi ogni 10 minuti)
+# 3) scrive in newsletter/STATUS.json quanti iscritti ci sono e a che punto è ogni invio (solo numeri, nessun indirizzo)
+on:
+  push:
+    branches: [main]
+    paths: ['workers/newsletter/**', 'newsletter/issues/**', '.github/workflows/newsletter.yml']
+  schedule:
+    - cron: '23 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: newsletter
+jobs:
+  newsletter:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      SMTP_PASS: ${{ secrets.GMAIL_APP_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }
+      - name: Controlla i segreti
+        run: |
+          for v in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID SMTP_PASS; do
+            [ -n "${!v}" ] || { echo "manca il segreto $v"; mkdir -p newsletter; echo "{\"ok\":false,\"error\":\"manca il segreto GitHub per $v\"}" > /tmp/status.json; exit 0; }
+          done
+          echo ready=1 >> "$GITHUB_ENV"
+      - name: KV
+        if: env.ready == '1'
+        run: |
+          set -euo pipefail
+          api=https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/storage/kv/namespaces
+          auth="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          id=$(curl -fsS -H "$auth" "$api?per_page=100" | jq -r '.result[] | select(.title=="krevn-newsletter") | .id' | head -1)
+          [ -n "$id" ] || id=$(curl -fsS -X POST -H "$auth" -H 'content-type: application/json' "$api" -d '{"title":"krevn-newsletter"}' | jq -r .result.id)
+          echo "KV=$api/$id" >> "$GITHUB_ENV"
+          echo "KV_ID=$id" >> "$GITHUB_ENV"
+      - name: Deploy worker
+        if: env.ready == '1' && github.event_name != 'schedule'
+        working-directory: workers/newsletter
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = push ] && ! git diff --name-only HEAD~1 HEAD | grep -qE '^(workers/newsletter/|\.github/workflows/newsletter\.yml)'; then echo "worker invariato"; exit 0; fi
+          sed -i "s/KV_ID/$KV_ID/" wrangler.toml
+          npx -y wrangler@3.114.0 deploy
+          printf '%s' "$SMTP_PASS" | tr -d ' ' | npx -y wrangler@3.114.0 secret put SMTP_PASS
+          git checkout -- wrangler.toml
+      - name: Metti in coda i numeri nuovi
+        if: env.ready == '1'
+        run: |
+          set -euo pipefail
+          auth="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          shopt -s nullglob
+          for f in newsletter/issues/*.json; do
+            id=$(jq -er .id "$f")
+            [ "$id" = "$(basename "$f" .json)" ] || { echo "::error::$f: id deve essere uguale al nome del file"; exit 1; }
+            code=$(curl -s -o /dev/null -w '%{http_code}' -H "$auth" "$KV/values/job:$id")
+            [ "$code" = 404 ] || { echo "$id: già in coda o inviato"; continue; }
+            jq -e '(.it // .en) | .subject and .intro' "$f" >/dev/null || { echo "::error::$f: manca subject o intro"; exit 1; }
+            curl -fsS -X PUT -H "$auth" -H 'content-type: text/plain' --data-binary @"$f" "$KV/values/issue:$id" >/dev/null
+            jq -nc --arg at "$(date -u +%FT%TZ)" '{sent:0,failed:0,done:false,queued:$at}' | curl -fsS -X PUT -H "$auth" --data-binary @- "$KV/values/job:$id" >/dev/null
+            curl -fsS -X PUT -H "$auth" --data-binary 1 "$KV/values/q:$id" >/dev/null
+            echo "$id: in coda"
+          done
+      - name: Stato
+        if: env.ready == '1'
+        run: |
+          set -euo pipefail
+          auth="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          n=0; cur=""
+          while :; do
+            r=$(curl -fsS -H "$auth" "$KV/keys?prefix=s:&limit=1000${cur:+&cursor=$cur}")
+            n=$((n + $(jq '.result | length' <<<"$r")))
+            cur=$(jq -r '.result_info.cursor // empty' <<<"$r"); [ -n "$cur" ] || break
+          done
+          issues='[]'
+          shopt -s nullglob
+          for f in newsletter/issues/*.json; do
+            id=$(basename "$f" .json)
+            j=$(curl -fsS -H "$auth" "$KV/values/job:$id" 2>/dev/null || echo null)
+            issues=$(jq -c --arg id "$id" --argjson j "$j" '. + [{id:$id} + ($j // {}) | del(.cursor)]' <<<"$issues")
+          done
+          h=$(curl -s -o /dev/null -w '%{http_code}' https://krevn-newsletter.studiokrevn.workers.dev/health || true)
+          jq -n --argjson n "$n" --argjson i "$issues" --arg h "$h" '{ok:true, worker:"https://krevn-newsletter.studiokrevn.workers.dev", health_http:$h, subscribers:$n, issues:$i}' > /tmp/status.json
+      - name: Scrivi stato
+        if: always()
+        run: |
+          [ -f /tmp/status.json ] || echo '{"ok":false,"error":"workflow fallito, vedi log Actions"}' > /tmp/status.json
+          mkdir -p newsletter && mv /tmp/status.json newsletter/STATUS.json
+          git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add newsletter/STATUS.json
+          git commit -m "Newsletter: stato" || exit 0
+          git pull --rebase -q && git push -q
