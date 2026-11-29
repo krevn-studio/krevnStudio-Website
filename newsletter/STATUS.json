@@ -1,1 +1,7 @@
-{"ok":false,"error":"manca il segreto GitHub per SMTP_PASS"}
+{
+  "ok": true,
+  "worker": "https://krevn-newsletter.studiokrevn.workers.dev",
+  "health_http": "200",
+  "subscribers": 0,
+  "issues": []
+}
