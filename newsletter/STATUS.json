@@ -2,6 +2,6 @@
   "ok": true,
   "worker": "https://krevn-newsletter.studiokrevn.workers.dev",
   "health_http": "200",
-  "subscribers": 2,
+  "subscribers": 3,
   "issues": []
 }
