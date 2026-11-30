@@ -108,6 +108,12 @@ async function sendOne(env, to, mail) {
   try { return await s.send(to, buildMime({ to, ...mail })); } finally { await s.close(); }
 }
 
+// ---------- avviso Slack (webhook in entrata, facoltativo) ----------
+function slack(env, ctx, text) {
+  if (!env.SLACK_WEBHOOK) return;
+  ctx.waitUntil(fetch(env.SLACK_WEBHOOK, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) }).catch((e) => console.log("slack", e.message)));
+}
+
 // ---------- endpoint ----------
 async function subscribe(req, env) {
   let body;
@@ -140,7 +146,7 @@ async function subscribe(req, env) {
   return json(req, { ok: true });
 }
 
-async function confirm(u, env) {
+async function confirm(u, env, ctx) {
   const t = u.searchParams.get("t") || "";
   const p = JSON.parse((await env.NL.get("p:" + t)) || "null");
   if (!p) return Response.redirect(`${SITE}/newsletter/?s=invalid`, 302);
@@ -151,15 +157,19 @@ async function confirm(u, env) {
     const meta = { l: p.l, u: ut };
     await env.NL.put("u:" + ut, p.e);
     await env.NL.put("s:" + p.e, JSON.stringify({ ...meta, at: new Date().toISOString() }), { metadata: meta });
+    slack(env, ctx, `[Newsletter] 🟢 Nuovo iscritto: ${p.e} (${p.l.toUpperCase()})`);
   }
   return Response.redirect(`${SITE}/newsletter/?s=confirmed&l=${p.l}`, 302);
 }
 
-async function unsubscribe(req, u, env) {
+async function unsubscribe(req, u, env, ctx) {
   const t = u.searchParams.get("t") || "";
   if (req.method === "GET") return Response.redirect(`${SITE}/newsletter/?u=${encodeURIComponent(t)}`, 302); // i filtri antispam aprono i link: serve un click vero
   const email = await env.NL.get("u:" + t);
-  if (email) await Promise.all([env.NL.delete("u:" + t), env.NL.delete("s:" + email)]);
+  if (email) {
+    await Promise.all([env.NL.delete("u:" + t), env.NL.delete("s:" + email)]);
+    slack(env, ctx, `[Newsletter] 🔴 Disiscritto: ${email}`);
+  }
   return json(req, { ok: true, removed: !!email });
 }
 
@@ -217,13 +227,13 @@ async function processQueue(env) {
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const u = new URL(req.url);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(req) });
     try {
       if (u.pathname === "/subscribe" && req.method === "POST") return subscribe(req, env);
-      if (u.pathname === "/confirm") return confirm(u, env);
-      if (u.pathname === "/unsubscribe") return unsubscribe(req, u, env);
+      if (u.pathname === "/confirm") return confirm(u, env, ctx);
+      if (u.pathname === "/unsubscribe") return unsubscribe(req, u, env, ctx);
       if (u.pathname === "/health") return json(req, { ok: true, smtp: !!env.SMTP_PASS });
       return Response.redirect(`${SITE}/#newsletter`, 302);
     } catch (e) {

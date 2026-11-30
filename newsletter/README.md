@@ -49,4 +49,5 @@ Per una prova solo alla casella dello studio aggiungi `"test": true` e usa un id
 ## Segreti GitHub richiesti
 
 - `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` (già usati dal worker TikTok)
+- `SLACK_NEWSLETTER_WEBHOOK` (facoltativo): webhook in entrata di Slack; il worker avvisa a ogni iscrizione confermata e disiscrizione
 - `GMAIL_APP_PASSWORD`: password per le app di `studiokrevn@gmail.com` (Account Google → Sicurezza → Verifica in due passaggi attiva → Password per le app)

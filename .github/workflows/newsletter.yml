@@ -19,6 +19,7 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       SMTP_PASS: ${{ secrets.GMAIL_APP_PASSWORD }}
+      SLACK_WEBHOOK: ${{ secrets.SLACK_NEWSLETTER_WEBHOOK }}
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 2 }
@@ -47,6 +48,7 @@ jobs:
           sed -i "s/KV_ID/$KV_ID/" wrangler.toml
           npx -y wrangler@3.114.0 deploy
           printf '%s' "$SMTP_PASS" | tr -d ' ' | npx -y wrangler@3.114.0 secret put SMTP_PASS
+          if [ -n "$SLACK_WEBHOOK" ]; then printf '%s' "$SLACK_WEBHOOK" | npx -y wrangler@3.114.0 secret put SLACK_WEBHOOK; fi
           git checkout -- wrangler.toml
       - name: Metti in coda i numeri nuovi
         if: env.ready == '1'
