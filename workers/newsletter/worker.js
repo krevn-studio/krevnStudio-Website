@@ -114,6 +114,27 @@ function slack(env, ctx, text) {
   ctx.waitUntil(fetch(env.SLACK_WEBHOOK, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) }).catch((e) => console.log("slack", e.message)));
 }
 
+// ---------- comando Slack /iscritti ----------
+async function slackCommand(req, env) {
+  const body = await req.text();
+  const ts = req.headers.get("x-slack-request-timestamp") || "0";
+  const sig = req.headers.get("x-slack-signature") || "";
+  if (!env.SLACK_SIGNING_SECRET || Math.abs(Date.now() / 1000 - +ts) > 300) return new Response("forbidden", { status: 403 });
+  const key = await crypto.subtle.importKey("raw", enc.encode(env.SLACK_SIGNING_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(`v0:${ts}:${body}`)));
+  const want = "v0=" + [...mac].map((b) => b.toString(16).padStart(2, "0")).join("");
+  if (want.length !== sig.length || !crypto.subtle.timingSafeEqual(enc.encode(want), enc.encode(sig))) return new Response("forbidden", { status: 403 });
+
+  let n = 0, it = 0, cursor;
+  do {
+    const r = await env.NL.list({ prefix: "s:", cursor, limit: 1000 });
+    for (const k of r.keys) { n++; if (k.metadata?.l === "it") it++; }
+    cursor = r.list_complete ? null : r.cursor;
+  } while (cursor);
+  const text = `Iscritti alla newsletter: *${n}* (IT ${it} · EN ${n - it})`;
+  return new Response(JSON.stringify({ response_type: "ephemeral", text }), { headers: { "content-type": "application/json" } });
+}
+
 // ---------- endpoint ----------
 async function subscribe(req, env) {
   let body;
@@ -234,6 +255,7 @@ export default {
       if (u.pathname === "/subscribe" && req.method === "POST") return subscribe(req, env);
       if (u.pathname === "/confirm") return confirm(u, env, ctx);
       if (u.pathname === "/unsubscribe") return unsubscribe(req, u, env, ctx);
+      if (u.pathname === "/slack/iscritti" && req.method === "POST") return slackCommand(req, env);
       if (u.pathname === "/health") return json(req, { ok: true, smtp: !!env.SMTP_PASS });
       return Response.redirect(`${SITE}/#newsletter`, 302);
     } catch (e) {

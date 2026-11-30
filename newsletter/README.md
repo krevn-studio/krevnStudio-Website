@@ -50,4 +50,5 @@ Per una prova solo alla casella dello studio aggiungi `"test": true` e usa un id
 
 - `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` (già usati dal worker TikTok)
 - `SLACK_NEWSLETTER_WEBHOOK` (facoltativo): webhook in entrata di Slack; il worker avvisa a ogni iscrizione confermata e disiscrizione
+- `SLACK_SIGNING_SECRET` (facoltativo): Signing Secret dell'app Slack, per il comando `/iscritti` (Request URL `https://krevn-newsletter.studiokrevn.workers.dev/slack/iscritti`)
 - `GMAIL_APP_PASSWORD`: password per le app di `studiokrevn@gmail.com` (Account Google → Sicurezza → Verifica in due passaggi attiva → Password per le app)
