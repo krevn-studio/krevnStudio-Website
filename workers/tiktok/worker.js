@@ -63,19 +63,30 @@ export default {
       }
       if (u.pathname === "/tt/creator") return json(await tt(env, "/post/publish/creator_info/query/"));
 
-      // /tt/publish?token=&url=<mp4 pubblico>&caption=<testo>
+      // /tt/publish?token=&video=<id Drive mp4>&cap=<id Drive .txt con la didascalia>
+      // (vecchia forma &url=&caption= ancora valida; quella nuova tiene l'URL corto per WebFetch)
       if (u.pathname === "/tt/publish") {
+        const drive = (id) => {
+          if (!/^[\w-]{10,100}$/.test(id)) throw new Error("id Drive non valido");
+          return `https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`;
+        };
+        let caption = q.get("caption") || "";
+        if (q.get("cap")) {
+          const c = await fetch(drive(q.get("cap")));
+          if (!c.ok) return json({ error: `download didascalia ${c.status}` });
+          caption = (await c.text()).trim();
+        }
         const info = await tt(env, "/post/publish/creator_info/query/");
         const levels = info.data?.privacy_level_options || [];
         // app non ancora revisionata da TikTok: solo SELF_ONLY è accettato
         const privacy = levels.includes("PUBLIC_TO_EVERYONE") && env.PUBLIC === "1" ? "PUBLIC_TO_EVERYONE" : "SELF_ONLY";
-        const vid = await fetch(q.get("url"));
+        const vid = await fetch(q.get("video") ? drive(q.get("video")) : q.get("url"));
         if (!vid.ok) return json({ error: `download video ${vid.status}` });
         const type = vid.headers.get("content-type") || "";
         if (type.startsWith("text/")) return json({ error: `download video: risposta ${type}, non un video` });
         const buf = await vid.arrayBuffer(), size = buf.byteLength;
         const init = await tt(env, "/post/publish/video/init/", {
-          post_info: { title: (q.get("caption") || "").slice(0, 2200), privacy_level: privacy, disable_comment: false, disable_duet: false, disable_stitch: false },
+          post_info: { title: caption.slice(0, 2200), privacy_level: privacy, disable_comment: false, disable_duet: false, disable_stitch: false },
           source_info: { source: "FILE_UPLOAD", video_size: size, chunk_size: size, total_chunk_count: 1 },
         });
         if (!init.data?.upload_url) return json({ error: "init", detail: init });
