@@ -1,0 +1,28 @@
+{
+  "id": "2026-12-04-placeline-relics",
+  "test": false,
+  "it": {
+    "subject": "Placeline e Relics sono su App Store",
+    "preheader": "Due nuove app per iPhone, una gratis e una a 0,99 €",
+    "title": "Due nuove app per iPhone",
+    "intro": "Ciao, questa settimana abbiamo due novità da farti conoscere. Placeline e Relics sono appena arrivate sull'App Store.\n\nLe abbiamo costruite con calma, e ora puoi provarle.",
+    "items": [
+      { "icon": "placeline", "tag": "Nuova app", "title": "Placeline", "body": "Un calendario che tiene separati i luoghi dove passi il tempo dagli eventi. Ogni giorno mostra i posti in cui sei stato e calcola da solo il tempo di viaggio tra uno e l'altro. È gratis.", "link": "https://apps.apple.com/it/app/placeline/id6838320565", "cta": "Scoprila su App Store" },
+      { "icon": "relics", "tag": "Nuova app", "title": "Relics", "body": "Un archivio di oggetti dimenticati, tecnologie scomparse e civiltà perdute. Ci sono oltre cento reperti, ognuno con la sua illustrazione e la sua storia. Costa 0,99 €.", "link": "https://apps.apple.com/it/app/relics-forgotten-objects/id6839392261", "cta": "Scoprila su App Store" }
+    ],
+    "outro": "Se le provi, una recensione sull'App Store ci aiuta molto.",
+    "signature": "GianMattia e il team di Krevn Studio"
+  },
+  "en": {
+    "subject": "Placeline and Relics are on the App Store",
+    "preheader": "Two new iPhone apps, one free and one at €0.99",
+    "title": "Two new iPhone apps",
+    "intro": "Hi, we have two new things to show you this week. Placeline and Relics just arrived on the App Store.\n\nWe built them with care, and now you can try them.",
+    "items": [
+      { "icon": "placeline", "tag": "New app", "title": "Placeline", "body": "A calendar that keeps the places you spend time in apart from your events. Each day shows where you have been and works out the travel time between places for you. It is free.", "link": "https://apps.apple.com/it/app/placeline/id6838320565", "cta": "Get it on the App Store" },
+      { "icon": "relics", "tag": "New app", "title": "Relics", "body": "An archive of forgotten objects, dead technologies and lost civilizations. Over a hundred relics, each with its own illustration and story. It costs €0.99.", "link": "https://apps.apple.com/it/app/relics-forgotten-objects/id6839392261", "cta": "Get it on the App Store" }
+    ],
+    "outro": "If you try them, a review on the App Store helps us a lot.",
+    "signature": "GianMattia and the Krevn Studio team"
+  }
+}
