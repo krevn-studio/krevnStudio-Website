@@ -5,7 +5,15 @@
   "subscribers": 4,
   "issues": [
     {
-      "id": "2026-12-04-placeline-relics"
+      "id": "2026-12-04-placeline-relics",
+      "sent": 4,
+      "failed": 0,
+      "done": true,
+      "queued": "2026-12-04T16:26:31Z",
+      "updated": "2026-12-04T16:30:09.882Z",
+      "started": "2026-12-04T16:30:09.882Z",
+      "skip": [],
+      "error": null
     }
   ]
 }
