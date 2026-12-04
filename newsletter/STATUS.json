@@ -3,5 +3,9 @@
   "worker": "https://krevn-newsletter.studiokrevn.workers.dev",
   "health_http": "200",
   "subscribers": 4,
-  "issues": []
+  "issues": [
+    {
+      "id": "2026-12-04-placeline-relics"
+    }
+  ]
 }
