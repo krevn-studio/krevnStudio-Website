@@ -20,7 +20,7 @@ const L = {
     confirmTitle: "Ci sei quasi",
     confirmBody: "Hai chiesto di ricevere la newsletter di Krevn Studio: lanci di nuove app e aggiornamenti importanti, niente di più.\n\nPer confermare tocca il pulsante qui sotto. Se non sei stato tu, ignora questa mail: senza conferma non ti scriveremo.",
     confirmCta: "Confermo l'iscrizione",
-    confirmWhy: "Hai ricevuto questa mail perché qualcuno ha inserito questo indirizzo nel modulo su krevn-studio.pages.dev. Il link scade tra 48 ore.",
+    confirmWhy: "Hai ricevuto questa mail perché qualcuno ha inserito questo indirizzo nel modulo su krevn-studio.pages.dev. Il link scade tra 48 ore. Dopo la conferma, rispondi a questa mail con un \"ok\": aiuta a non finire in spam.",
   },
   en: {
     why: "You're receiving this because you subscribed to the Krevn Studio newsletter on krevn-studio.pages.dev.",
@@ -30,7 +30,7 @@ const L = {
     confirmTitle: "Almost there",
     confirmBody: "You asked to receive the Krevn Studio newsletter: new app launches and major updates, nothing more.\n\nTap the button below to confirm. If this wasn't you, ignore this email: without confirmation we won't write to you.",
     confirmCta: "Confirm subscription",
-    confirmWhy: "You got this email because someone entered this address in the form on krevn-studio.pages.dev. The link expires in 48 hours.",
+    confirmWhy: "You got this email because someone entered this address in the form on krevn-studio.pages.dev. The link expires in 48 hours. After confirming, reply to this email with an \"ok\": it helps keep us out of spam.",
   },
 };
 

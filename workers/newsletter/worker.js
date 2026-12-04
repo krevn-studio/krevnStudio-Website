@@ -39,7 +39,6 @@ export function buildMime({ to, subject, html, text, unsubUrl }) {
     `Reply-To: ${FROM}`,
     `Subject: ${encWord(subject)}`,
     `Date: ${new Date().toUTCString()}`,
-    `Message-ID: <${crypto.randomUUID()}@krevn-studio.pages.dev>`,
     "MIME-Version: 1.0",
   ];
   if (unsubUrl) {
