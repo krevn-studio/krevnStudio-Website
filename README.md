@@ -8,7 +8,7 @@
 
 [**krevn-studio.pages.dev →**](https://krevn-studio.pages.dev/)
 
-[Instagram @studiokrevn](https://www.instagram.com/studiokrevn/) · [r/KrevnStudio](https://www.reddit.com/r/KrevnStudio/) · [krevnstudio@gmail.com](mailto:krevnstudio@gmail.com)
+[Instagram @studiokrevn](https://www.instagram.com/studiokrevn/) · [r/KrevnStudio](https://www.reddit.com/r/KrevnStudio/) · [studiokrevn@gmail.com](mailto:studiokrevn@gmail.com)
 
 </div>
 
