@@ -21,6 +21,7 @@ jobs:
       SMTP_PASS: ${{ secrets.GMAIL_APP_PASSWORD }}
       SLACK_WEBHOOK: ${{ secrets.SLACK_NEWSLETTER_WEBHOOK }}
       SLACK_SIGNING_SECRET: ${{ secrets.SLACK_SIGNING_SECRET }}
+      SLACK_ADMIN_IDS: ${{ secrets.SLACK_ADMIN_IDS }}
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 2 }
@@ -51,6 +52,7 @@ jobs:
           printf '%s' "$SMTP_PASS" | tr -d ' ' | npx -y wrangler@3.114.0 secret put SMTP_PASS
           if [ -n "$SLACK_WEBHOOK" ]; then printf '%s' "$SLACK_WEBHOOK" | npx -y wrangler@3.114.0 secret put SLACK_WEBHOOK; fi
           if [ -n "$SLACK_SIGNING_SECRET" ]; then printf '%s' "$SLACK_SIGNING_SECRET" | npx -y wrangler@3.114.0 secret put SLACK_SIGNING_SECRET; fi
+          if [ -n "$SLACK_ADMIN_IDS" ]; then printf '%s' "$SLACK_ADMIN_IDS" | npx -y wrangler@3.114.0 secret put SLACK_ADMIN_IDS; fi
           git checkout -- wrangler.toml
       - name: Metti in coda i numeri nuovi
         if: env.ready == '1'

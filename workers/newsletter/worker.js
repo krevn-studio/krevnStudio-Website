@@ -114,7 +114,7 @@ function slack(env, ctx, text) {
 }
 
 // ---------- comando Slack /iscritti ----------
-async function slackCommand(req, env) {
+async function slackCommand(req, env, list) {
   const body = await req.text();
   const ts = req.headers.get("x-slack-request-timestamp") || "0";
   const sig = req.headers.get("x-slack-signature") || "";
@@ -124,13 +124,23 @@ async function slackCommand(req, env) {
   const want = "v0=" + [...mac].map((b) => b.toString(16).padStart(2, "0")).join("");
   if (want.length !== sig.length || !crypto.subtle.timingSafeEqual(enc.encode(want), enc.encode(sig))) return new Response("forbidden", { status: 403 });
 
+  // /mailnewsletter mostra gli indirizzi: solo per gli utenti Slack in SLACK_ADMIN_IDS (ids separati da virgola)
+  if (list && !(env.SLACK_ADMIN_IDS || "").split(",").includes(new URLSearchParams(body).get("user_id"))) {
+    return new Response(JSON.stringify({ response_type: "ephemeral", text: "Non sei autorizzato a vedere gli iscritti." }), { headers: { "content-type": "application/json" } });
+  }
   let n = 0, it = 0, cursor;
+  const mails = [];
   do {
     const r = await env.NL.list({ prefix: "s:", cursor, limit: 1000 });
-    for (const k of r.keys) { n++; if (k.metadata?.l === "it") it++; }
+    for (const k of r.keys) { n++; if (k.metadata?.l === "it") it++; mails.push(`${k.name.slice(2)} (${(k.metadata?.l || "?").toUpperCase()})`); }
     cursor = r.list_complete ? null : r.cursor;
   } while (cursor);
-  const text = `Iscritti alla newsletter: *${n}* (IT ${it} · EN ${n - it})`;
+  let text = `Iscritti alla newsletter: *${n}* (IT ${it} · EN ${n - it})`;
+  if (list && n) {
+    let body = "";
+    for (const m of mails) { if (body.length + m.length > 2600) { body += `\n… e altri ${n - body.split("\n").length}`; break; } body += (body ? "\n" : "") + m; } // limite messaggio Slack ~3000 caratteri
+    text += "\n```" + body + "```";
+  }
   return new Response(JSON.stringify({ response_type: "ephemeral", text }), { headers: { "content-type": "application/json" } });
 }
 
@@ -254,7 +264,8 @@ export default {
       if (u.pathname === "/subscribe" && req.method === "POST") return subscribe(req, env);
       if (u.pathname === "/confirm") return confirm(u, env, ctx);
       if (u.pathname === "/unsubscribe") return unsubscribe(req, u, env, ctx);
-      if (u.pathname === "/slack/iscritti" && req.method === "POST") return slackCommand(req, env);
+      if (u.pathname === "/slack/iscritti" && req.method === "POST") return slackCommand(req, env, false);
+      if (u.pathname === "/slack/mailnewsletter" && req.method === "POST") return slackCommand(req, env, true);
       if (u.pathname === "/health") return json(req, { ok: true, smtp: !!env.SMTP_PASS });
       return Response.redirect(`${SITE}/#newsletter`, 302);
     } catch (e) {
