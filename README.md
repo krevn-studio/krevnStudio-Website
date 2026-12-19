@@ -6,7 +6,7 @@
 
 **Piccolo studio indipendente di tre persone. App iOS e Android, siti web, open source.**
 
-[**krevn-studio.pages.dev →**](https://krevn-studio.pages.dev/)
+[**krevn-studio.it →**](https://krevn-studio.it/)
 
 [Instagram @studiokrevn](https://www.instagram.com/studiokrevn/) · [r/KrevnStudio](https://www.reddit.com/r/KrevnStudio/) · [studiokrevn@gmail.com](mailto:studiokrevn@gmail.com)
 

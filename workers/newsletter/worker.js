@@ -5,14 +5,14 @@
 import { connect } from "cloudflare:sockets";
 import { renderIssue, renderConfirm } from "./template.js";
 
-const SITE = "https://krevn-studio.pages.dev";
+const SITE = "https://krevn-studio.it";
 const FROM = "studiokrevn@gmail.com";
 const DAILY_CAP = 450; // Gmail gratuito: ~500 destinatari al giorno, teniamo margine
 const BATCH = 40; // mail per giro di cron (ogni 10 minuti)
 const enc = new TextEncoder(), dec = new TextDecoder();
 
 // ---------- utilità ----------
-const okOrigin = (o) => /^https:\/\/([a-z0-9-]+\.)?krevn-studio\.pages\.dev$/.test(o || "");
+const okOrigin = (o) => /^https:\/\/([a-z0-9-]+\.)?(krevn-studio\.it|krevn-studio\.pages\.dev)$/.test(o || "");
 function cors(req) {
   const o = req.headers.get("origin");
   return okOrigin(o) ? { "access-control-allow-origin": o, "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type", vary: "origin" } : {};
@@ -58,7 +58,7 @@ export class Smtp {
     this.r = this.sock.readable.getReader();
     this.buf = ""; this.lines = [];
     await this.expect(220);
-    await this.cmd("EHLO krevn-studio.pages.dev", 250);
+    await this.cmd("EHLO krevn-studio.it", 250);
     await this.cmd("AUTH PLAIN " + b64(`\0${user}\0${pass}`), 235);
   }
   async reply() {
@@ -115,7 +115,7 @@ function slack(env, ctx, text) {
 
 // ---------- ticket dal sito (arrivano via mail allo studio e su Slack) ----------
 const TICKET_TYPES = { feedback: "Feedback", idea: "Idea", bug: "Bug" };
-const TICKET_APPS = ["Aethel", "Bora", "Micro Viaggi del Tempo", "Placeline", "Relics", "Rinnova"]; // le app disponibili: aggiornare quando ne esce una
+const TICKET_APPS = ["Aethel", "Bora", "Micro Viaggi del Tempo", "Pixel Routines", "Placeline", "Relics", "Rinnova"]; // le app disponibili: aggiornare quando ne esce una
 async function ticket(req, env, ctx) {
   let b;
   try { b = await req.json(); } catch { return json(req, { ok: false, error: "bad_request" }, 400); }

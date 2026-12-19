@@ -1,5 +1,5 @@
 // Impaginazione delle mail della newsletter (HTML a tabelle con stili in linea, più versione testo).
-const SITE = "https://krevn-studio.pages.dev";
+const SITE = "https://krevn-studio.it";
 const C = { night: "#061713", paper: "#F4ECD8", card: "#FBF6EA", ink: "#10281D", ink2: "#4B5E4C", leaf: "#4F6B47", cream: "#EFE2C4", line: "#D9CFB6" };
 const SERIF = "'Newsreader',Georgia,'Times New Roman',serif";
 const SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
@@ -13,24 +13,24 @@ const safeUrl = (u) => (/^https:\/\//.test(u || "") ? u : SITE);
 
 const L = {
   it: {
-    why: "Ricevi questa mail perché ti sei iscritto alla newsletter di Krevn Studio su krevn-studio.pages.dev.",
+    why: "Ricevi questa mail perché ti sei iscritto alla newsletter di Krevn Studio su krevn-studio.it.",
     unsub: "Disiscriviti", site: "Il sito", contact: "Scrivici",
     confirmSubject: "Conferma l'iscrizione alla newsletter di Krevn Studio",
     confirmPre: "Un click e sei dentro.",
     confirmTitle: "Ci sei quasi",
     confirmBody: "Hai chiesto di ricevere la newsletter di Krevn Studio: lanci di nuove app e aggiornamenti importanti, niente di più.\n\nPer confermare tocca il pulsante qui sotto. Se non sei stato tu, ignora questa mail: senza conferma non ti scriveremo.",
     confirmCta: "Confermo l'iscrizione",
-    confirmWhy: "Hai ricevuto questa mail perché qualcuno ha inserito questo indirizzo nel modulo su krevn-studio.pages.dev. Il link scade tra 48 ore. Dopo la conferma, rispondi a questa mail con un \"ok\": aiuta a non finire in spam.",
+    confirmWhy: "Hai ricevuto questa mail perché qualcuno ha inserito questo indirizzo nel modulo su krevn-studio.it. Il link scade tra 48 ore. Dopo la conferma, rispondi a questa mail con un \"ok\": aiuta a non finire in spam.",
   },
   en: {
-    why: "You're receiving this because you subscribed to the Krevn Studio newsletter on krevn-studio.pages.dev.",
+    why: "You're receiving this because you subscribed to the Krevn Studio newsletter on krevn-studio.it.",
     unsub: "Unsubscribe", site: "Website", contact: "Write to us",
     confirmSubject: "Confirm your Krevn Studio newsletter subscription",
     confirmPre: "One click and you're in.",
     confirmTitle: "Almost there",
     confirmBody: "You asked to receive the Krevn Studio newsletter: new app launches and major updates, nothing more.\n\nTap the button below to confirm. If this wasn't you, ignore this email: without confirmation we won't write to you.",
     confirmCta: "Confirm subscription",
-    confirmWhy: "You got this email because someone entered this address in the form on krevn-studio.pages.dev. The link expires in 48 hours. After confirming, reply to this email with an \"ok\": it helps keep us out of spam.",
+    confirmWhy: "You got this email because someone entered this address in the form on krevn-studio.it. The link expires in 48 hours. After confirming, reply to this email with an \"ok\": it helps keep us out of spam.",
   },
 };
 
