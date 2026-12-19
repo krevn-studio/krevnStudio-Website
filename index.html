@@ -35,6 +35,8 @@
     header nav{margin-left:auto;display:flex;gap:1.5rem}
     header nav a{text-decoration:none;color:var(--mute)}
     header nav a:hover{color:var(--cream)}
+    .pill{text-decoration:none;border:1px solid var(--sage);color:var(--sage);border-radius:999px;padding:.2rem .85rem;font-weight:600;transition:background-color .25s,color .25s}
+    .pill:hover{background:var(--sage);color:var(--night)}
     #lang{font:inherit;background:none;border:1px solid rgba(239,226,196,.35);color:var(--cream);padding:.15rem .5rem;cursor:pointer}
     #lang:hover{border-color:var(--cream)}
 
@@ -233,6 +235,7 @@
         <a href="#people" data-i18n="nav_people">People</a>
         <a href="#contact" data-i18n="nav_contact">Contact</a>
       </nav>
+      <a class="pill small" id="ticket-pill" href="ticket/">Ticket</a>
       <button id="lang" class="small" type="button">IT</button>
     </div>
   </header>
@@ -649,6 +652,8 @@
     let lang = (navigator.language || 'en').toLowerCase().startsWith('it') ? 'it' : 'en';
     setLang(lang);
     btn.addEventListener('click', () => setLang(lang = lang === 'en' ? 'it' : 'en'));
+    // il biglietto apre la pagina Ticket nella lingua scelta qui
+    document.getElementById('ticket-pill').addEventListener('click', (e) => { e.currentTarget.href = 'ticket/?l=' + lang; });
     // ----- newsletter -----
     (function () {
       const f = document.getElementById('nl'), msg = f.querySelector('.nl-msg'), b = f.querySelector('button');

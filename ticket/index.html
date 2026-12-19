@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ticket · Krevn Studio</title>
+  <meta name="description" content="Mandaci un feedback, un'idea o la segnalazione di un bug sulle app di Krevn Studio. Send feedback, ideas or bug reports about Krevn Studio apps.">
+  <meta name="theme-color" content="#061713">
+  <link rel="icon" type="image/png" href="../favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+  <style>
+    :root{--night:#061713;--forest:#0E241B;--cream:#EFE2C4;--sage:#9DB07C;--leaf:#4F6B47;--mute:#A2AE9C;--line:rgba(239,226,196,.16);--amber:#E3B77E}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:radial-gradient(60rem 36rem at 90% -10%,rgba(94,126,85,.22),transparent 70%),radial-gradient(40rem 30rem at -10% 40%,rgba(201,140,74,.10),transparent 70%),var(--night);background-attachment:fixed;color:var(--cream);font:400 1.125rem/1.6 'Newsreader',Georgia,serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+    a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.2em}
+    a:hover{color:var(--sage)}
+    .small{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:.8125rem;line-height:1.45}
+    .wrap{max-width:46rem;margin:0 auto;padding:0 1.5rem}
+    header .wrap{display:flex;align-items:center;gap:1rem;padding-top:1.5rem;padding-bottom:1.5rem}
+    .brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;font-size:1.25rem;font-weight:500}
+    .brand img{width:28px;height:28px}
+    #lang{margin-left:auto;font:inherit;background:none;border:1px solid rgba(239,226,196,.35);color:var(--cream);padding:.15rem .5rem;cursor:pointer}
+    #lang:hover{border-color:var(--cream)}
+
+    .hero{padding:3rem 0 2rem}
+    .hero h1{font-size:clamp(2.6rem,8vw,4rem);font-weight:400;line-height:1.05;letter-spacing:-.01em}
+    .hero p{color:var(--mute);margin-top:1rem;max-width:32rem}
+
+    fieldset{border:0;min-width:0;margin-top:2.5rem}
+    legend,.lbl{display:block;color:var(--sage);margin-bottom:.9rem;font-family:system-ui,-apple-system,sans-serif;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;padding:0}
+    legend span,.lbl span{color:var(--mute);letter-spacing:0;text-transform:none;margin-left:.5rem}
+    .opts{display:grid;gap:.75rem}
+    .types{grid-template-columns:repeat(3,1fr)}
+    .apps{grid-template-columns:repeat(3,1fr)}
+    .opt{position:relative;display:block;cursor:pointer}
+    .opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}
+    .opt>span{display:flex;border:1px solid var(--line);background:rgba(14,36,27,.55);transition:border-color .25s,background-color .25s,transform .25s}
+    .opt:hover>span{border-color:rgba(239,226,196,.4)}
+    .opt input:focus-visible+span{outline:2px solid var(--sage);outline-offset:2px}
+    .opt input:checked+span{border-color:var(--sage);background:rgba(94,126,85,.22)}
+    .type>span{flex-direction:column;gap:.6rem;padding:1.25rem 1.1rem}
+    .type svg{width:30px;height:30px;color:var(--sage)}
+    .type div{display:flex;flex-direction:column;gap:.25rem}
+    .type b{font-weight:500;font-size:1.25rem;line-height:1.1}
+    .type em{font-style:normal;color:var(--mute);font-size:.9rem;line-height:1.35}
+    .type input:checked+span svg{color:var(--cream)}
+    .type[data-t=bug] input:checked+span{border-color:var(--amber);background:rgba(227,183,126,.12)}
+    .type[data-t=bug] svg{color:var(--amber)}
+    .app>span{align-items:center;gap:.7rem;padding:.65rem .8rem}
+    .app img{width:34px;height:34px;border-radius:8px;flex:none}
+    .app b{font-weight:500;font-size:1rem;line-height:1.2}
+
+    textarea,input[type=email]{width:100%;background:rgba(14,36,27,.55);border:1px solid var(--line);color:var(--cream);font:inherit;padding:.8rem 1rem;border-radius:0;outline:none;transition:border-color .25s}
+    textarea{min-height:9rem;resize:vertical;display:block}
+    textarea:focus,input[type=email]:focus{border-color:var(--sage)}
+    ::placeholder{color:rgba(239,226,196,.32)}
+    .count{text-align:right;color:var(--mute);margin-top:.4rem}
+    .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+
+    .send{display:flex;align-items:center;gap:1.25rem;margin-top:2rem;flex-wrap:wrap}
+    .send button{background:var(--cream);color:var(--night);border:0;padding:.85rem 1.6rem;font:inherit;font-weight:600;font-size:1rem;font-family:system-ui,-apple-system,sans-serif;cursor:pointer;transition:background-color .3s}
+    .send button:hover{background:var(--sage)}
+    .send button:disabled{opacity:.5;cursor:default}
+    .msg{color:var(--amber);min-height:1.3em}
+    .note{color:var(--mute);margin-top:1.5rem}
+
+    .done{text-align:center;padding:4rem 0 3rem}
+    .done svg{width:56px;height:56px;color:var(--sage)}
+    .done h2{font-size:2.25rem;font-weight:400;margin-top:1rem}
+    .done p{color:var(--mute);margin:.75rem auto 0;max-width:26rem}
+    .done button{margin-top:2rem;background:none;border:1px solid var(--line);color:var(--cream);padding:.6rem 1.2rem;cursor:pointer}
+    .done button:hover{border-color:var(--cream)}
+    footer{margin-top:4rem;border-top:1px solid var(--line);color:var(--mute)}
+    footer .wrap{padding-top:1.5rem;padding-bottom:2rem}
+    [hidden]{display:none!important}
+    @media (max-width:640px){.types{grid-template-columns:1fr}.type>span{flex-direction:row;align-items:center}.apps{grid-template-columns:1fr 1fr}}
+    @media (max-width:380px){.apps{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="../"><img src="../favicon.png" alt="">Krevn Studio</a>
+      <button id="lang" class="small" type="button">EN</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1 data-i18n="h1">Ticket</h1>
+      <p data-i18n="lead">Un'app non funziona, ti manca qualcosa, o semplicemente vuoi dirci cosa pensi? Scrivicelo qui: lo leggiamo noi.</p>
+    </section>
+
+    <form id="tk" novalidate>
+      <fieldset>
+        <legend data-i18n="l_type">Di che si tratta</legend>
+        <div class="opts types" id="types"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend data-i18n="l_app">Per quale app</legend>
+        <div class="opts apps" id="apps"></div>
+      </fieldset>
+
+      <fieldset>
+        <label class="lbl" for="tk-msg" data-i18n="l_msg">Il motivo</label>
+        <textarea id="tk-msg" name="message" maxlength="2000" data-i18n-ph="ph_msg" placeholder="Racconta con parole tue. Per un bug: cosa stavi facendo e cosa è successo."></textarea>
+        <div class="count small"><span id="n">0</span> / 2000</div>
+      </fieldset>
+
+      <fieldset>
+        <label class="lbl" for="tk-mail"><span data-i18n="l_mail" style="margin:0;color:inherit">Email</span><span data-i18n="opt">facoltativa</span></label>
+        <input id="tk-mail" name="email" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com">
+        <p class="note small" data-i18n="mail_note">Solo se vuoi una risposta. La usiamo soltanto per risponderti.</p>
+      </fieldset>
+
+      <input class="hp" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+      <div class="send">
+        <button type="submit" data-i18n="send">Invia ticket</button>
+        <p class="msg small" role="status" aria-live="polite" id="msg"></p>
+      </div>
+    </form>
+
+    <section class="done" id="done" hidden>
+      <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="28" cy="28" r="24"/><path d="M17 29l8 8 14-17"/></svg>
+      <h2 data-i18n="ok_t">Ricevuto, grazie</h2>
+      <p data-i18n="ok_p">Il ticket è arrivato a Krevn Studio. Se hai lasciato un'email, ti rispondiamo lì.</p>
+      <button class="small" id="again" type="button" data-i18n="again">Invia un altro ticket</button>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap small"><span data-i18n="foot">Il tuo messaggio arriva solo a Krevn Studio.</span> <a href="../">krevn-studio.pages.dev</a></div>
+  </footer>
+
+  <script>
+    const API = 'https://krevn-newsletter.studiokrevn.workers.dev/ticket';
+    const TYPES = [
+      ['feedback', '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 7h22v15H14l-6 5v-5H5z"/></svg>'],
+      ['idea', '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 22c0-3-4-4-4-9a8 8 0 0116 0c0 5-4 6-4 9z"/><path d="M12 26h8M13 29h6"/></svg>'],
+      ['bug', '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="16" cy="19" rx="6" ry="8"/><path d="M12 11c0-6 8-6 8 0M16 12v15M10 15l-5-3M22 15l5-3M10 21H4M22 21h6M10 26l-4 3M22 26l4 3"/></svg>'],
+    ];
+    const APPS = [['Aethel', 'aethel'], ['Bora', 'bora'], ['Micro Viaggi del Tempo', 'microviaggi'], ['Placeline', 'placeline'], ['Relics', 'relics'], ['Rinnova', 'rinnova']];
+    const T = {
+      it: {
+        h1: 'Ticket', lead: "Un'app non funziona, ti manca qualcosa, o semplicemente vuoi dirci cosa pensi? Scrivicelo qui: lo leggiamo noi.",
+        l_type: 'Di che si tratta', l_app: 'Per quale app', l_msg: 'Il motivo', ph_msg: 'Racconta con parole tue. Per un bug: cosa stavi facendo e cosa è successo.',
+        l_mail: 'Email', opt: 'facoltativa', mail_note: 'Solo se vuoi una risposta. La usiamo soltanto per risponderti.',
+        send: 'Invia ticket', foot: 'Il tuo messaggio arriva solo a Krevn Studio.',
+        ok_t: 'Ricevuto, grazie', ok_p: "Il ticket è arrivato a Krevn Studio. Se hai lasciato un'email, ti rispondiamo lì.", again: 'Invia un altro ticket',
+        feedback: ['Feedback', 'Cosa ti piace o non ti convince'], idea: ['Idea', 'Una funzione che vorresti'], bug: ['Bug', "Qualcosa non funziona come dovrebbe"],
+        e_type: 'Scegli di che si tratta.', e_app: "Scegli per quale app.", e_message: 'Scrivi almeno qualche parola (minimo 10 caratteri).', e_invalid_email: "L'email non sembra corretta.",
+        e_rate: 'Troppi ticket in poco tempo. Riprova tra un’ora.', e: 'Qualcosa è andato storto. Riprova tra qualche minuto.', sending: 'Invio…',
+      },
+      en: {
+        h1: 'Ticket', lead: "An app isn't working, something is missing, or you just want to tell us what you think? Write it here: we read every one.",
+        l_type: 'What is it about', l_app: 'Which app', l_msg: 'The reason', ph_msg: 'Tell us in your own words. For a bug: what you were doing and what happened.',
+        l_mail: 'Email', opt: 'optional', mail_note: 'Only if you want a reply. We use it only to answer you.',
+        send: 'Send ticket', foot: 'Your message goes only to Krevn Studio.',
+        ok_t: 'Got it, thank you', ok_p: 'Your ticket reached Krevn Studio. If you left an email, we will reply there.', again: 'Send another ticket',
+        feedback: ['Feedback', 'What you like or what doesn\'t convince you'], idea: ['Idea', 'A feature you would like'], bug: ['Bug', 'Something isn\'t working as it should'],
+        e_type: 'Pick what it is about.', e_app: 'Pick which app.', e_message: 'Write a few words (at least 10 characters).', e_invalid_email: "That email doesn't look right.",
+        e_rate: 'Too many tickets in a short time. Try again in an hour.', e: 'Something went wrong. Try again in a few minutes.', sending: 'Sending…',
+      },
+    };
+    const q = new URLSearchParams(location.search).get('l');
+    let lang = q === 'it' || q === 'en' ? q : (navigator.language || 'it').toLowerCase().startsWith('it') ? 'it' : 'en';
+    const $ = (id) => document.getElementById(id), f = $('tk'), msg = $('msg');
+
+    $('types').innerHTML = TYPES.map(([k, svg]) => `<label class="opt type" data-t="${k}"><input type="radio" name="type" value="${k}"><span>${svg}<div><b></b><em></em></div></span></label>`).join('');
+    $('apps').innerHTML = APPS.map(([n, i]) => `<label class="opt app"><input type="radio" name="app" value="${n}"><span><img src="../icons/${i}.png" alt="" width="34" height="34"><b>${n}</b></span></label>`).join('');
+
+    function render() {
+      const t = T[lang];
+      document.documentElement.lang = lang;
+      $('lang').textContent = lang === 'it' ? 'EN' : 'IT';
+      document.querySelectorAll('[data-i18n]').forEach((e) => { e.textContent = t[e.dataset.i18n]; });
+      document.querySelector('textarea').placeholder = t.ph_msg;
+      document.querySelectorAll('.type').forEach((l) => { l.querySelector('b').textContent = t[l.dataset.t][0]; l.querySelector('em').textContent = t[l.dataset.t][1]; });
+    }
+    $('lang').addEventListener('click', () => { lang = lang === 'it' ? 'en' : 'it'; msg.textContent = ''; render(); });
+    f.message.addEventListener('input', () => { $('n').textContent = f.message.value.length; });
+
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const t = T[lang], type = f.type.value, app = f.app.value, message = f.message.value.trim(), email = f.email.value.trim();
+      if (!type) return (msg.textContent = t.e_type);
+      if (!app) return (msg.textContent = t.e_app);
+      if (message.length < 10) return (msg.textContent = t.e_message);
+      if (email && !f.email.checkValidity()) return (msg.textContent = t.e_invalid_email);
+      const b = f.querySelector('button');
+      b.disabled = true; msg.textContent = t.sending;
+      try {
+        const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type, app, message, email, lang, website: f.website.value }) });
+        const j = await r.json().catch(() => ({}));
+        if (j.ok) { f.hidden = true; $('done').hidden = false; f.reset(); $('n').textContent = 0; msg.textContent = ''; window.scrollTo({ top: 0 }); }
+        else msg.textContent = t['e_' + j.error] || t.e;
+      } catch { msg.textContent = t.e; }
+      b.disabled = false;
+    });
+    $('again').addEventListener('click', () => { $('done').hidden = true; f.hidden = false; });
+    render();
+  </script>
+</body>
+</html>

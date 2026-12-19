@@ -53,3 +53,7 @@ Per una prova solo alla casella dello studio aggiungi `"test": true` e usa un id
 - `SLACK_SIGNING_SECRET` (facoltativo): Signing Secret dell'app Slack, per il comando `/iscritti` (Request URL `https://krevn-newsletter.studiokrevn.workers.dev/slack/iscritti`)
 - `SLACK_ADMIN_IDS` (facoltativo): ID Slack (es. `U012ABCDEF`, separati da virgola) di chi può usare `/mailnewsletter`, che elenca gli indirizzi (Request URL `https://krevn-newsletter.studiokrevn.workers.dev/slack/mailnewsletter`). Senza, il comando risponde sempre "non autorizzato"
 - `GMAIL_APP_PASSWORD`: password per le app di `studiokrevn@gmail.com` (Account Google → Sicurezza → Verifica in due passaggi attiva → Password per le app)
+
+## Ticket
+
+La pagina `ticket/` manda un POST a `/ticket` del worker. Il ticket arriva per mail a studiokrevn@gmail.com (Reply-To = email lasciata dall'utente) e, se c'è il webhook, su Slack. Non viene salvato. L'elenco delle app è scritto sia in `ticket/index.html` sia in `TICKET_APPS` di `workers/newsletter/worker.js`: aggiornarli insieme quando esce una nuova app.

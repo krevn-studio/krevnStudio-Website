@@ -31,12 +31,12 @@ function b64(str) {
 const wrap76 = (s) => s.replace(/.{1,76}/g, "$&\r\n");
 const encWord = (s) => (/^[\x20-\x7e]*$/.test(s) ? s : `=?UTF-8?B?${b64(s)}?=`);
 
-export function buildMime({ to, subject, html, text, unsubUrl }) {
+export function buildMime({ to, subject, html, text, unsubUrl, replyTo }) {
   const b = "kv" + token();
   const h = [
     `From: Krevn Studio <${FROM}>`,
     `To: <${to}>`,
-    `Reply-To: ${FROM}`,
+    `Reply-To: ${replyTo || FROM}`,
     `Subject: ${encWord(subject)}`,
     `Date: ${new Date().toUTCString()}`,
     "MIME-Version: 1.0",
@@ -112,6 +112,37 @@ function slack(env, ctx, text) {
   if (!env.SLACK_WEBHOOK) return;
   ctx.waitUntil(fetch(env.SLACK_WEBHOOK, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) }).catch((e) => console.log("slack", e.message)));
 }
+
+// ---------- ticket dal sito (arrivano via mail allo studio e su Slack) ----------
+const TICKET_TYPES = { feedback: "Feedback", idea: "Idea", bug: "Bug" };
+const TICKET_APPS = ["Aethel", "Bora", "Micro Viaggi del Tempo", "Placeline", "Relics", "Rinnova"]; // le app disponibili: aggiornare quando ne esce una
+async function ticket(req, env, ctx) {
+  let b;
+  try { b = await req.json(); } catch { return json(req, { ok: false, error: "bad_request" }, 400); }
+  if (b.website) return json(req, { ok: true }); // honeypot
+  const type = TICKET_TYPES[b.type], app = TICKET_APPS.includes(b.app) ? b.app : null;
+  const msg = String(b.message || "").trim();
+  const email = String(b.email || "").trim().toLowerCase();
+  if (!type) return json(req, { ok: false, error: "type" }, 400);
+  if (!app) return json(req, { ok: false, error: "app" }, 400);
+  if (msg.length < 10 || msg.length > 2000) return json(req, { ok: false, error: "message" }, 400);
+  if (email && !validEmail(email)) return json(req, { ok: false, error: "invalid_email" }, 400);
+
+  const rk = "rt:" + (req.headers.get("cf-connecting-ip") || "x"), n = +((await env.NL.get(rk)) || 0);
+  if (n >= 5) return json(req, { ok: false, error: "rate" }, 429);
+  await env.NL.put(rk, String(n + 1), { expirationTtl: 3600 });
+
+  const subject = `[Ticket] ${type} · ${app}`;
+  const text = `${subject}\n\n${msg}\n\nRisposta a: ${email || "(nessuna email lasciata)"}\nLingua: ${b.lang === "it" ? "IT" : "EN"}`;
+  const q = await quota(env);
+  let sent = false;
+  if (q.left > 0) {
+    try { await sendOne(env, FROM, { subject, text, html: `<pre style="font:15px/1.5 system-ui,sans-serif;white-space:pre-wrap">${esc(text)}</pre>`, replyTo: email || undefined }); await q.add(1); sent = true; } catch (e) { console.log("ticket mail", e.message); }
+  }
+  slack(env, ctx, `[Ticket] ${{ feedback: "💬", idea: "💡", bug: "🐞" }[b.type]} *${type}* su *${app}*${email ? ` (${esc(email)})` : ""}\n>${esc(msg).replace(/\n/g, "\n>")}`);
+  return sent || env.SLACK_WEBHOOK ? json(req, { ok: true }) : json(req, { ok: false, error: "send" }, 502);
+}
+const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 // ---------- comando Slack /iscritti ----------
 async function slackCommand(req, env, list) {
@@ -262,6 +293,7 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(req) });
     try {
       if (u.pathname === "/subscribe" && req.method === "POST") return subscribe(req, env);
+      if (u.pathname === "/ticket" && req.method === "POST") return ticket(req, env, ctx);
       if (u.pathname === "/confirm") return confirm(u, env, ctx);
       if (u.pathname === "/unsubscribe") return unsubscribe(req, u, env, ctx);
       if (u.pathname === "/slack/iscritti" && req.method === "POST") return slackCommand(req, env, false);
